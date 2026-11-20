@@ -22,7 +22,7 @@ selection, and non-directive document markup.
 ### Acceptance details
 
 - Conflicting revisions are surfaced rather than overwritten silently.
-- Embedded editors can use Studio’s ruler, inline pickers, and completion with the host CodeMirror runtime.
+- Embedded editors can use Studio’s ruler, inline pickers, and completion from the first parsed document on the host CodeMirror runtime.
 - Save and reload preserve canonical source semantics.
 - A host editor can replace the physical ledger editor with source text and a revision-aware save callback.
 

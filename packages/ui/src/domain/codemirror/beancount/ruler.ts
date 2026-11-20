@@ -72,7 +72,8 @@ export const rulerPlugin = (
         if (
           update.docChanged ||
           update.viewportChanged ||
-          update.geometryChanged
+          update.geometryChanged ||
+          syntaxTree(update.startState) !== syntaxTree(update.state)
         ) {
           view.requestMeasure({ read: updatePosition });
         }

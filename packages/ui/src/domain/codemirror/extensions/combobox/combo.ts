@@ -1,5 +1,5 @@
 import { syntaxTree } from "@codemirror/language";
-import { RangeSet, Range } from "@codemirror/state";
+import { RangeSet, Range, type EditorState } from "@codemirror/state";
 import {
   Decoration,
   EditorView,
@@ -93,37 +93,42 @@ class ComboWidgetView implements PluginValue {
   constructor(
     readonly view: EditorView,
     readonly props: ComboWidgetProps,
-  ) {}
+  ) {
+    this.refresh(view.state);
+  }
 
   update(update: ViewUpdate) {
-    if (update.docChanged || update.viewportChanged) {
-      this.ranges = {};
-      this.comboDecorations = [];
-      syntaxTree(update.state)
-        .cursor()
-        .iterate((node) => {
-          if (this.props.match(node, update)) {
-            const value = update.state.sliceDoc(node.from, node.to);
-            const account = this.props.read ? this.props.read(value) : value;
-            const widget = Decoration.widget({
-              widget: new ComboWidget({
-                from: node.from,
-                to: node.to,
-                account,
-                props: this.props,
-                nodeName: node.name,
-              }),
-              side: 1,
-            });
-            // Sit just after the account text as a small affordance.
-            this.ranges[node.to.toString()] = {
-              from: node.from,
-              to: node.to,
-            };
-            this.comboDecorations.push(widget.range(node.to));
-          }
-        });
+    if (
+      update.docChanged ||
+      syntaxTree(update.startState) !== syntaxTree(update.state)
+    ) {
+      this.refresh(update.state);
     }
+  }
+
+  private refresh(state: EditorState) {
+    this.ranges = {};
+    this.comboDecorations = [];
+    syntaxTree(state)
+      .cursor()
+      .iterate((node) => {
+        if (!this.props.match(node)) return;
+        const value = state.sliceDoc(node.from, node.to);
+        const account = this.props.read ? this.props.read(value) : value;
+        const widget = Decoration.widget({
+          widget: new ComboWidget({
+            from: node.from,
+            to: node.to,
+            account,
+            props: this.props,
+            nodeName: node.name,
+          }),
+          side: 1,
+        });
+        // Sit just after the account text as a small affordance.
+        this.ranges[node.to.toString()] = { from: node.from, to: node.to };
+        this.comboDecorations.push(widget.range(node.to));
+      });
   }
 
   get decorations(): RangeSet<Decoration> {
@@ -146,7 +151,7 @@ const pluginSpec: PluginSpec<ComboWidgetView> = {
 export interface ComboWidgetProps {
   /** Preserve the owning editor's ledger and project authority in mounted widgets. */
   context?: Map<unknown, unknown>;
-  match: (node: SyntaxNodeRef, update: ViewUpdate) => boolean;
+  match: (node: SyntaxNodeRef) => boolean;
   data: (props: ComboProps) => Array<{ label: string; value: string }>;
   read?: (data: string) => string;
   write?: (data: string) => string;

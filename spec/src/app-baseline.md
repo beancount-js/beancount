@@ -7,7 +7,8 @@ The public `@beancount-js/ui/embedded` entry point exports the full Studio
 application shell for mounting inside a host workspace. The embedding host
 provides the data source, disposes the controller, and can supply its own
 physical ledger editor. The same entry point provides a companion ledger
-sidebar and CodeMirror enhancements for host-owned editors. The application's
+sidebar and CodeMirror enhancements that initialize from the host editor's
+document. The application's
 `embedded` option lets the host retain ownership of the main accessibility
 landmark. The matching `embedded.css` entry uses the host theme and scopes
 Studio utilities to the application, sidebar, and overlays.

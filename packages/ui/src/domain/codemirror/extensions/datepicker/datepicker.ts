@@ -1,5 +1,5 @@
 import { syntaxTree } from "@codemirror/language";
-import { RangeSet, Range } from "@codemirror/state";
+import { RangeSet, Range, type EditorState } from "@codemirror/state";
 import {
   Decoration,
   EditorView,
@@ -33,7 +33,8 @@ class DatePickerWidget extends WidgetType {
     return (
       other instanceof DatePickerWidget &&
       this.state.to === other.state.to &&
-      this.state.from === other.state.from
+      this.state.from === other.state.from &&
+      this.state.date === other.state.date
     );
   }
 
@@ -87,29 +88,33 @@ class DatePickerWidgetView implements PluginValue {
   constructor(
     readonly view: EditorView,
     readonly props: DateProps,
-  ) {}
+  ) {
+    this.refresh(view.state);
+  }
 
   update(update: ViewUpdate) {
-    if (update.docChanged || update.viewportChanged) {
-      this.ranges = {};
-      this.dateDecorations = [];
-      syntaxTree(update.state)
-        .cursor()
-        .iterate((node) => {
-          if (node.name === this.props.node) {
-            const date = update.state.sliceDoc(node.from, node.to);
-            const widget = Decoration.widget({
-              widget: new DatePickerWidget({
-                from: node.from,
-                to: node.to,
-                date,
-              }),
-            });
-            this.ranges[node.from.toString()] = node.to;
-            this.dateDecorations.push(widget.range(node.from));
-          }
-        });
+    if (
+      update.docChanged ||
+      syntaxTree(update.startState) !== syntaxTree(update.state)
+    ) {
+      this.refresh(update.state);
     }
+  }
+
+  private refresh(state: EditorState) {
+    this.ranges = {};
+    this.dateDecorations = [];
+    syntaxTree(state)
+      .cursor()
+      .iterate((node) => {
+        if (node.name !== this.props.node) return;
+        const date = state.sliceDoc(node.from, node.to);
+        const widget = Decoration.widget({
+          widget: new DatePickerWidget({ from: node.from, to: node.to, date }),
+        });
+        this.ranges[node.from.toString()] = node.to;
+        this.dateDecorations.push(widget.range(node.from));
+      });
   }
 
   get decorations(): RangeSet<Decoration> {
