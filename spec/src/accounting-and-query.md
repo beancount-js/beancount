@@ -41,6 +41,9 @@ plugin failures as diagnostics.
 **Requirement.** Studio MUST provide filter expressions, Bean Query Language
 execution, and the report projections required by the active application.
 
+Packed accounting and query entry points resolve their internal modules from
+the built package without an application-specific source alias.
+
 ### Acceptance details
 
 - Parsers produce typed syntax and useful diagnostics.

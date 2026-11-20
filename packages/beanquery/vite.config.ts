@@ -19,7 +19,7 @@ export default defineConfig({
       formats: ["cjs", "es"],
     },
     rollupOptions: {
-      external: (id) => id != "tslib" && !/^(\.?\/|\w:)/.test(id),
+      external: (id) => id !== "tslib" && !/^[./\0]|^\w:/.test(id),
     },
   },
   test: {
@@ -29,10 +29,7 @@ export default defineConfig({
         "../beancount/src/index.ts",
       ),
       "@beancount-js/parser": resolve(__dirname, "../parser/src/index.ts"),
-      "@beancount-js/filters": resolve(
-        __dirname,
-        "../filters/src/index.ts",
-      ),
+      "@beancount-js/filters": resolve(__dirname, "../filters/src/index.ts"),
     },
   },
 });

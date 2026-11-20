@@ -9,6 +9,7 @@ and controller disposal. The matching `embedded.css` entry excludes global
 resets and scopes dashboard utilities to the surface.
 The UI archive includes its source and the declaration dependencies required
 to type-check the public interfaces in an independent consumer.
+Packed domain dependencies resolve without private source aliases.
 
 ## BC-ARCH-001 — Separate presentation, host, and domain ownership
 
