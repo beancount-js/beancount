@@ -10,7 +10,6 @@
   import IngestionRunHistory from "../../domain/components/IngestionRunHistory.svelte";
   import RulesSettings from "../../domain/components/RulesSettings.svelte";
   import IngestionRunAudit from "../../domain/components/IngestionRunAudit.svelte";
-  import { BeancountControllerKey } from "../../controller/context";
   import JournalTable from "../../domain/components/JournalTable.svelte";
   import AccountDetails from "../../domain/components/AccountDetails.svelte";
   import Editor from "../../domain/components/Editor.svelte";
@@ -19,13 +18,7 @@
   import ResourceViewer from "../../domain/components/ResourceViewer.svelte";
   import JournalRecordRouteSheet from "../../domain/components/JournalRecordRouteSheet.svelte";
   import IngestionHeaderActions from "../../domain/components/IngestionHeaderActions.svelte";
-  import {
-    setContext,
-    onMount,
-    onDestroy,
-    untrack,
-    type Snippet,
-  } from "svelte";
+  import { onMount, onDestroy, untrack, type Snippet } from "svelte";
   import {
     AppShellController,
     createLocalStorageAppShellLayoutPersistence,
@@ -34,8 +27,7 @@
   import { Button } from "@lapismd/design-core/shadcn/button";
   import * as Tooltip from "@lapismd/design-core/shadcn/tooltip";
 
-  import { ContextKey } from "../../domain/context";
-  import { ClockKey } from "../../domain/components/dashboard/clock";
+  import { provideStudioPresentation } from "./presentation";
   import IncomeStatement from "../../domain/components/IncomeStatement.svelte";
   import BalanceSheet from "../../domain/components/BalanceSheet.svelte";
   import TrialBalance from "../../domain/components/TrialBalance.svelte";
@@ -68,18 +60,7 @@
     detailsTitle?: string;
     detailsMobileLabel?: string;
   } = $props();
-  setContext(
-    BeancountControllerKey,
-    untrack(() => controller),
-  );
-  setContext(
-    ContextKey,
-    untrack(() => controller.presentation),
-  );
-  setContext(
-    ClockKey,
-    untrack(() => controller.clock),
-  );
+  provideStudioPresentation(untrack(() => controller));
   const shell = untrack(
     () =>
       new AppShellController({

@@ -9,6 +9,8 @@
   export let outflows: DashboardCategory[] = [];
   export let currency = "";
   export let formatter: (value: number, currency: string) => string;
+  export let accountHref: (account: string) => string | undefined =
+    urlForAccount;
 
   const width = 1000;
   const sideX = 14;
@@ -219,7 +221,7 @@
             <a
               href={source.account === "Other"
                 ? undefined
-                : urlForAccount(source.account)}
+                : accountHref(source.account)}
               class:dimmed={isDimmed(source, "in")}
               class="flow-node"
             >
@@ -273,7 +275,7 @@
             <a
               href={target.account === "Other"
                 ? undefined
-                : urlForAccount(target.account)}
+                : accountHref(target.account)}
               class:dimmed={isDimmed(target, "out")}
               class="flow-node"
             >

@@ -6,6 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./controller": "./src/controller/index.ts",
+    "./embedded": "./src/components/application/embedded.ts",
+    "./embedded.css": "./src/embedded.css",
     "./styles.css": "./src/styles.css",
     "./forms": "./src/components/forms/index.ts"
   },

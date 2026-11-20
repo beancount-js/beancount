@@ -8,7 +8,7 @@
 
   export let tree: AccountTreeNode;
   export let title: string;
-  export let href: string;
+  export let href: string | undefined;
   export let currency: string;
   export let formatter: (value: number, currency: string) => string;
   export let multiplier = 1;
@@ -80,9 +80,11 @@
         >· {total ? formatter(total, currency) : "—"}</span
       >
     </h2>
-    <a class="text-xs font-medium text-primary hover:underline" {href}
-      >View account</a
-    >
+    {#if href}
+      <a class="text-xs font-medium text-primary hover:underline" {href}
+        >View account</a
+      >
+    {/if}
   </div>
   <div
     class="mt-3 flex h-1.5 w-full overflow-hidden rounded-full bg-muted"

@@ -3,6 +3,11 @@
 The Design Core application in `packages/ui`, hosted by `packages/app`, is the
 active product baseline on the `beancount-studio` development line.
 
+The public `@beancount-js/ui/embedded` entry point reuses the dashboard and
+controller inside host-owned chrome. The embedding host owns editor instances
+and controller disposal. The matching `embedded.css` entry excludes global
+resets and scopes dashboard utilities to the surface.
+
 ## BC-ARCH-001 — Separate presentation, host, and domain ownership
 
 **Requirement.** `packages/ui` MUST own controllers and presentation,

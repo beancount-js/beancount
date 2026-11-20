@@ -1,0 +1,22 @@
+@import "tailwindcss/theme.css" theme(inline);
+@source "./domain/components/FinancialDashboard.svelte";
+@source "./domain/components/ContentScrollArea.svelte";
+@source "./domain/components/dashboard";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+}
+
+@scope (.beancount-embedded) {
+  @tailwind utilities;
+
+  .scroll-container {
+    padding-bottom: 1rem;
+  }
+}
