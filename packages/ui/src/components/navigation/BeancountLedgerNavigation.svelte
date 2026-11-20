@@ -53,7 +53,12 @@
   let {
     controller,
     onNavigate,
-  }: { controller: BeancountController; onNavigate: () => void } = $props();
+    label = "Ledger",
+  }: {
+    controller: BeancountController;
+    onNavigate: () => void;
+    label?: string;
+  } = $props();
   const { ledgerSource } = untrack(() => controller.presentation);
   const { reviewLedger } = untrack(() => controller.workspace);
   const sidebar = $derived(controller.state.sidebar);
@@ -239,7 +244,7 @@
 
 <div
   role="navigation"
-  aria-label={sidebar.settings ? "Ledger settings" : "Ledger reports"}
+  aria-label={sidebar.settings ? `${label} settings` : `${label} reports`}
   class="flex min-h-0 flex-1 flex-col gap-3"
 >
   {#if sidebar.settings}

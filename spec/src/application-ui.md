@@ -11,7 +11,7 @@ controller instance.
 - Navigation covers all active product surfaces.
 - Keyboard, pointer, and mobile navigation remain usable.
 - Multiple controller instances do not share mutable project state.
-- Embedded hosts can mount the complete Studio shell and its application routes inside the host main landmark.
+- Embedded hosts can mount the full Studio shell and render a companion ledger sidebar bound to the same controller.
 
 ## BC-APP-002 — Edit ledger source without losing document context
 
@@ -22,7 +22,7 @@ selection, and non-directive document markup.
 ### Acceptance details
 
 - Conflicting revisions are surfaced rather than overwritten silently.
-- Embedded editor controls retain native keyboard and pointer behavior.
+- Embedded editors can use Studio’s ruler, inline pickers, and completion with the host CodeMirror runtime.
 - Save and reload preserve canonical source semantics.
 - A host editor can replace the physical ledger editor with source text and a revision-aware save callback.
 

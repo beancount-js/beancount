@@ -202,6 +202,12 @@ const mixedBeancountLanguage = LRLanguage.define({
   parser: mixedBeancountParser,
 });
 
+export const ledgerWidgets: Extension = [
+  rulerPlugin(),
+  mathExpressions(),
+  datePicker(),
+];
+
 export const basicSetup: Extension = (() => [
   mixedBeancountLanguage,
   beanCountLinter(),
@@ -226,10 +232,8 @@ export const basicSetup: Extension = (() => [
   foldHeaders(),
   foldComments(),
   hashTags(),
-  rulerPlugin(),
   decorateHeaders(),
-  mathExpressions(),
-  datePicker(),
+  ledgerWidgets,
   syntaxHighlighting(classHighlighter),
   EditorView.editorAttributes.of({ class: "mod-cm6 beancount-editor" }),
   Prec.highest(

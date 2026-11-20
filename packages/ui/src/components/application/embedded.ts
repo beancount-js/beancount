@@ -8,3 +8,5 @@ export interface EmbeddedLedgerSource {
 }
 
 export { default as BeancountApplication } from "./BeancountApplication.svelte";
+export { default as BeancountLedgerSidebar } from "../navigation/BeancountLedgerSidebar.svelte";
+export { createLedgerEditorExtensions } from "../../domain/codemirror/beancount/embedded";

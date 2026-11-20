@@ -15,7 +15,12 @@
   let {
     controller,
     onNavigate,
-  }: { controller: BeancountController; onNavigate: () => void } = $props();
+    ledgerLabel,
+  }: {
+    controller: BeancountController;
+    onNavigate: () => void;
+    ledgerLabel?: string;
+  } = $props();
   const sidebar = $derived(controller.state.sidebar);
   const actions = $derived(controller.actions.sidebar);
   const modes = [
@@ -49,7 +54,7 @@
     </ToggleGroup.Root>
   {/if}
   {#if sidebar.settings || sidebar.mode === "workspace"}
-    <BeancountLedgerNavigation {controller} {onNavigate} />
+    <BeancountLedgerNavigation {controller} {onNavigate} label={ledgerLabel} />
   {:else if sidebar.mode === "search"}
     <Search />
   {:else}

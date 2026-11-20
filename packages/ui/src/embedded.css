@@ -4,7 +4,7 @@
 @source "./";
 
 @layer utilities {
-  @scope (.beancount-application, [data-beancount-form-sheet], [data-beancount-portal]) {
+  @scope (.beancount-application, .beancount-ledger-sidebar, [data-beancount-form-sheet], [data-beancount-portal]) {
     @tailwind utilities source(none);
   }
 }
