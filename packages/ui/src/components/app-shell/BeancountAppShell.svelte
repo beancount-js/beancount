@@ -10,6 +10,7 @@
   let {
     controller,
     displayMode = "auto",
+    embedded = false,
     canNavigateBack = false,
     canNavigateForward = false,
     onBack,
@@ -28,6 +29,7 @@
   }: {
     controller: AppShellController;
     displayMode?: AppShellDisplayMode;
+    embedded?: boolean;
     canNavigateBack?: boolean;
     canNavigateForward?: boolean;
     onBack?: () => void;
@@ -146,7 +148,7 @@
           >
             {@render toolbar?.()}
           </div></AppShell.Toolbar
-        ><AppShell.Body layout="regions"
+        ><AppShell.Body layout="regions" element={embedded ? "div" : "main"}
           ><AppShell.Body.Content class="beancount-shell__content"
             >{@render content?.()}</AppShell.Body.Content
           ></AppShell.Body

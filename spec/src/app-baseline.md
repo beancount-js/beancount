@@ -6,8 +6,10 @@ active product baseline on the `beancount-studio` development line.
 The public `@beancount-js/ui/embedded` entry point exports the full Studio
 application shell for mounting inside a host workspace. The embedding host
 provides the data source, disposes the controller, and can supply its own
-physical ledger editor. The matching `embedded.css` entry uses the host theme
-and scopes Studio utilities to the application and its overlays.
+physical ledger editor. The application's `embedded` option lets the host
+retain ownership of the main accessibility landmark. The matching
+`embedded.css` entry uses the host theme and scopes Studio utilities to the
+application and its overlays.
 The UI archive includes its source and the declaration dependencies required
 to type-check the public interfaces in an independent consumer.
 Packed domain dependencies resolve without private source aliases.

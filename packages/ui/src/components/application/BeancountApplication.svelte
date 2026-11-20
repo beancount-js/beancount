@@ -46,6 +46,7 @@
   let {
     controller,
     displayMode = "auto",
+    embedded = false,
     layoutStorage,
     ledgerEditor,
     details,
@@ -55,6 +56,8 @@
   }: {
     controller: BeancountController;
     displayMode?: AppShellDisplayMode;
+    /** Render inside the host's main landmark. */
+    embedded?: boolean;
     layoutStorage?: Storage;
     /** Optional host editor for physical ledger files on the Editor route. */
     ledgerEditor?: Snippet<[EmbeddedLedgerSource]>;
@@ -158,6 +161,7 @@
     <BeancountAppShell
       controller={shell}
       {displayMode}
+      {embedded}
       title={routeTitle(controller.state.route)}
       projectName={controller.state.snapshot?.project.name ??
         "Beancount Studio"}

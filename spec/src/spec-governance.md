@@ -30,7 +30,7 @@ an owning canonical specification chapter in the same change.
 
 ### Acceptance details
 
-- Product paths map to their respective owning chapters.
+- Product paths map to their respective owning chapters, including the application contract for landmarks in embedded hosts.
 - Package graph, archive build, public entry point, and inventory changes update architecture and governance requirements, including changes to the host-facing Studio shell contract.
 - Tests, fixtures, generated output, dependencies, and MDX mirrors are excluded.
 - Repository guidance requires requirement search, the spec-validator skill, and focused gates.

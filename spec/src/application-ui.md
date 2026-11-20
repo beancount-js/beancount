@@ -11,7 +11,7 @@ controller instance.
 - Navigation covers all active product surfaces.
 - Keyboard, pointer, and mobile navigation remain usable.
 - Multiple controller instances do not share mutable project state.
-- Embedded hosts can mount the complete Studio shell and its application routes.
+- Embedded hosts can mount the complete Studio shell and its application routes inside the host main landmark.
 
 ## BC-APP-002 — Edit ledger source without losing document context
 
