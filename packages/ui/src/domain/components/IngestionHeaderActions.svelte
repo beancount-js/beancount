@@ -581,7 +581,7 @@
             <Tooltip.Content>Edit selection</Tooltip.Content>
           </Tooltip.Root>
         {/if}
-      {:else if header.kind === "ledger"}
+      {:else if header.kind === "ledger" || header.kind === "host-ledger"}
         <Tooltip.Root>
           <Tooltip.Trigger>
             {#snippet child({ props })}
@@ -592,7 +592,9 @@
                 variant="ghost"
                 class="size-8"
                 aria-label="Save ledger"
-                disabled={!header.dirty}
+                disabled={header.kind === "ledger"
+                  ? !header.dirty
+                  : header.saveDisabled}
                 onclick={(event) => {
                   header.onSave();
                 }}

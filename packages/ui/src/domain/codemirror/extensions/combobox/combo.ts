@@ -18,6 +18,7 @@ export interface ComboProps {
   to: number;
   account: string;
   nodeName: string;
+  trailingSpaces: number;
   props: ComboWidgetProps;
 }
 
@@ -32,6 +33,7 @@ class ComboWidget extends WidgetType {
       this.state.nodeName === other.state.nodeName &&
       this.state.from === other.state.from &&
       this.state.to === other.state.to &&
+      this.state.trailingSpaces === other.state.trailingSpaces &&
       this.state.account === other.state.account
     );
   }
@@ -43,10 +45,15 @@ class ComboWidget extends WidgetType {
     this.mounted.delete(dom);
   }
   toDOM(view: EditorView) {
-    // Zero-width host so the icon does not contribute to CodeMirror line wrapping.
-    const span = document.createElement("span");
+    const span = view.dom.ownerDocument.createElement("span");
     span.className = "cm-account-combo-host";
     span.dataset.nodeName = this.state.nodeName;
+    if (this.state.nodeName === "AccountName") {
+      span.style.setProperty(
+        "--inline-account-gap",
+        `${this.state.trailingSpaces}ch`,
+      );
+    }
     const component = mount(ComboWidgetComponent, {
       target: span,
       context: this.state.props.context,
@@ -85,10 +92,9 @@ class ComboWidget extends WidgetType {
 class ComboWidgetView implements PluginValue {
   comboDecorations: Array<Range<Decoration>> = [];
   /**
-   * Map decoration position → account span so the icon shows while the caret is
-   * in the account.
+   * Account controls are always visible. Other controls follow the caret.
    */
-  ranges: Record<string, { from: number; to: number }> = {};
+  ranges: Record<string, { from: number; to: number; isAccount: boolean }> = {};
 
   constructor(
     readonly view: EditorView,
@@ -115,6 +121,9 @@ class ComboWidgetView implements PluginValue {
         if (!this.props.match(node)) return;
         const value = state.sliceDoc(node.from, node.to);
         const account = this.props.read ? this.props.read(value) : value;
+        const trailingSpaces =
+          /^ */.exec(state.sliceDoc(node.to, state.doc.lineAt(node.to).to))?.[0]
+            .length ?? 0;
         const widget = Decoration.widget({
           widget: new ComboWidget({
             from: node.from,
@@ -122,11 +131,16 @@ class ComboWidgetView implements PluginValue {
             account,
             props: this.props,
             nodeName: node.name,
+            trailingSpaces,
           }),
           side: 1,
         });
         // Sit just after the account text as a small affordance.
-        this.ranges[node.to.toString()] = { from: node.from, to: node.to };
+        this.ranges[node.to.toString()] = {
+          from: node.from,
+          to: node.to,
+          isAccount: node.name === "AccountName",
+        };
         this.comboDecorations.push(widget.range(node.to));
       });
   }
@@ -136,7 +150,9 @@ class ComboWidgetView implements PluginValue {
     return Decoration.set(
       this.comboDecorations.filter((it) => {
         const span = this.ranges[it.from.toString()];
-        return span ? pos >= span.from && pos <= span.to : false;
+        return span
+          ? span.isAccount || (pos >= span.from && pos <= span.to)
+          : false;
       }),
     );
   }

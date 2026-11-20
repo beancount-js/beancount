@@ -5,6 +5,8 @@ export interface EmbeddedLedgerSource {
   readonly revision: string;
   readonly line?: number;
   save(contents: string, expectedRevision: string): Promise<void>;
+  /** Publish the editor's save action in the Studio page toolbar. */
+  registerSaveAction(onSave: () => void, disabled: boolean): () => void;
 }
 
 export { default as BeancountApplication } from "./BeancountApplication.svelte";

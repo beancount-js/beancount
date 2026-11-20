@@ -15,6 +15,7 @@
     canNavigateForward = false,
     onBack,
     onForward,
+    documentPath,
     navigation,
     content,
     details,
@@ -34,6 +35,7 @@
     canNavigateForward?: boolean;
     onBack?: () => void;
     onForward?: () => void;
+    documentPath?: string;
     navigation?: Snippet;
     content?: Snippet;
     details?: Snippet;
@@ -68,6 +70,11 @@
       disabled={!canNavigateForward}
       onclick={onForward}><ChevronRight aria-hidden="true" /></Button
     >
+    {#if documentPath}
+      <span class="beancount-shell__document" title={documentPath}>
+        {documentPath.split("/").at(-1)}
+      </span>
+    {/if}
     {#if details}<AppShell.Sidebar.Toggle
         shellController={controller}
         side="right"
@@ -184,6 +191,15 @@
     align-items: center;
     padding: 0.25rem 0.5rem;
     background: var(--sidebar, var(--muted));
+  }
+  .beancount-shell__document {
+    min-width: 0;
+    overflow: hidden;
+    margin-inline-start: 0.375rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .beancount-project-banner {
     display: flex;

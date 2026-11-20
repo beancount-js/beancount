@@ -31,44 +31,36 @@
     const lineHeight = editor
       .querySelector(".cm-line")!
       .getBoundingClientRect().height;
-    async function select(account: string) {
+    async function pencilFor(account: string) {
       const from = view.state.doc.toString().lastIndexOf(account);
-      view.dispatch({ selection: { anchor: from + account.length } });
-      view.focus();
-      const button = await within(editor).findByRole("button", {
-        name: `Account: ${account}`,
-      });
+      const button = (
+        await within(editor).findAllByRole("button", {
+          name: `Edit account: ${account}`,
+        })
+      ).at(-1)!;
       const control = button.closest<HTMLElement>("[data-inline-account]")!;
-      const avatar = control.querySelector<HTMLElement>(
-        ".beancount-account-avatar",
-      )!;
-      expect(avatar.getBoundingClientRect().width).toBe(16);
-      expect(avatar.getBoundingClientRect().height).toBe(16);
-      expect(button.getBoundingClientRect().height).toBe(16);
+      await expect(
+        control.querySelector(".cm-inline-account__pencil svg"),
+      ).toBeVisible();
+      const { x, y, width, height } = button.getBoundingClientRect();
+      expect(width).toBe(24);
+      expect(height).toBe(24);
+      for (const offset of [2, width / 2, width - 2]) {
+        expect(
+          button.contains(
+            document.elementFromPoint(x + offset, y + height / 2),
+          ),
+        ).toBe(true);
+      }
       expect(
         button.closest(".cm-line")!.getBoundingClientRect().height,
       ).toBeCloseTo(lineHeight, 1);
-      return { from, button, avatar };
+      return { from, button };
     }
-    const bank = await select("Assets:Checking");
-    await expect(bank.avatar.querySelector("svg")).toBeVisible();
-    expect(bank.avatar.style.getPropertyValue("--account-avatar-color")).toBe(
-      "#0284C7",
-    );
-    const savings = await select("Assets:Savings");
-    expect(savings.avatar.textContent?.trim()).toBe("S");
-    const food = await select("Expenses:Food");
-    const logo = await waitFor(() => {
-      const image = food.avatar.querySelector("img");
-      expect(image).not.toBeNull();
-      return image!;
-    });
-    expect(logo).toHaveAttribute(
-      "src",
-      expect.stringContaining("data:image/svg+xml,"),
-    );
-    await fireEvent.error(logo);
-    await waitFor(() => expect(food.avatar.textContent?.trim()).toBe("F"));
+    await pencilFor("Assets:Checking");
+    await pencilFor("Assets:Savings");
+    const food = await pencilFor("Expenses:Food");
+    expect(view.state.selection.main.head).toBeLessThan(food.from);
 
     // Use a real pointer so the compact control remains usable next to source text.
     if (import.meta.env.MODE === "test") {
@@ -78,6 +70,28 @@
     const search = await within(document.body).findByPlaceholderText(
       "Filter account...",
     );
+    const menu = within(document.body);
+    const bankOption = await menu.findByRole("option", {
+      name: "Assets:Checking",
+    });
+    expect(
+      bankOption
+        .querySelector<HTMLElement>(".ui-filter-command-picker__swatch")
+        ?.style.getPropertyValue("--filter-accent"),
+    ).toBe("#0284C7");
+    const foodOption = await menu.findByRole("option", {
+      name: "Expenses:Food",
+    });
+    const logo = await waitFor(() => {
+      const image = foodOption.querySelector("img");
+      expect(image).toHaveAttribute(
+        "src",
+        expect.stringContaining("data:image/svg+xml,"),
+      );
+      return image!;
+    });
+    await fireEvent.error(logo);
+    await waitFor(() => expect(foodOption.querySelector("img")).toBeNull());
     await userEvent.type(search, "Expenses:Rent");
     const before = view.state.doc.toString();
     await userEvent.click(
@@ -93,13 +107,12 @@
       ),
     );
     // Equal-length replacements must update the existing widget's account identity.
-    const rent = await select("Expenses:Rent");
-    expect(rent.avatar.textContent?.trim()).toBe("R");
+    await pencilFor("Expenses:Rent");
     view.focus();
     const modifier = /Mac/.test(navigator.platform) ? "Meta" : "Control";
     await userEvent.keyboard(`{${modifier}>}z{/${modifier}}`);
     await waitFor(() => expect(view.state.doc.toString()).toBe(before));
-    await select("Expenses:Food");
+    await pencilFor("Expenses:Food");
 
     const currency =
       view.state.doc
@@ -116,7 +129,7 @@
     );
     expect(
       editor.querySelector(
-        '[data-node-name="Currency"] .beancount-account-avatar',
+        '[data-node-name="Currency"] .cm-inline-account__pencil',
       ),
     ).toBeNull();
     view.dispatch({ selection: { anchor: 0 } });

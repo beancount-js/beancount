@@ -132,7 +132,8 @@ export type IngestionHeaderActions =
   | IngestionAccountsHeaderActions
   | IngestionRulesHeaderActions
   | LedgerEditorHeaderActions
-  | AccountActivityHeaderActions;
+  | AccountActivityHeaderActions
+  | { kind: "host-ledger"; onSave: () => void; saveDisabled: boolean };
 
 /** Ingestion controls rendered in `studio-workspace-header`. */
 export function useIngestionHeaderActions() {

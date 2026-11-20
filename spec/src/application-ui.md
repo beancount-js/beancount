@@ -11,20 +11,22 @@ controller instance.
 - Navigation covers all active product surfaces.
 - Keyboard, pointer, and mobile navigation remain usable.
 - Multiple controller instances do not share mutable project state.
-- Embedded hosts can mount the full Studio shell and render a companion ledger sidebar bound to the same controller.
+- Embedded hosts can mount the full Studio shell and render a companion ledger sidebar with a compact, muted title bound to the same controller.
 
 ## BC-APP-002 — Edit ledger source without losing document context
 
 **Requirement.** The editor MUST provide Beancount syntax, diagnostics,
 completion, search, and revision-aware save behavior while preserving undo,
 selection, and non-directive document markup.
+The Editor page MUST identify its file beside the shell history controls and
+place its icon-only Save action in the page toolbar.
 
 ### Acceptance details
 
 - Conflicting revisions are surfaced rather than overwritten silently.
-- Embedded editors can use Studio’s ruler, inline pickers, and completion from the first parsed document on the host CodeMirror runtime.
+- Each account has a directly clickable pencil with an unobstructed target that preserves the editor line height.
 - Save and reload preserve canonical source semantics.
-- A host editor can replace the physical ledger editor with source text and a revision-aware save callback.
+- Host editors can use Studio’s ruler, pickers, and completion with the shared CodeMirror runtime and register their revision-aware save action in the toolbar.
 
 ## BC-APP-003 — Present accounting tables and reports accessibly
 

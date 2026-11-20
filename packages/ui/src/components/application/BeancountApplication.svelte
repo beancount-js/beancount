@@ -29,6 +29,7 @@
 
   import { provideStudioPresentation } from "./presentation";
   import type { EmbeddedLedgerSource } from "./embedded";
+  import type { IngestionHeaderActions as HeaderActions } from "../../domain/studio/ingestion-header-actions";
   import IncomeStatement from "../../domain/components/IncomeStatement.svelte";
   import BalanceSheet from "../../domain/components/BalanceSheet.svelte";
   import TrialBalance from "../../domain/components/TrialBalance.svelte";
@@ -68,6 +69,21 @@
     detailsMobileLabel?: string;
   } = $props();
   provideStudioPresentation(untrack(() => controller));
+  const editorPath = $derived(
+    ["/editor", "/directives"].includes(controller.state.route.path)
+      ? controller.state.activeFile
+      : "",
+  );
+  const registerSaveAction: EmbeddedLedgerSource["registerSaveAction"] = (
+    onSave,
+    saveDisabled,
+  ) => {
+    const actions = controller.workspace.headerActions;
+    const entry: HeaderActions = { kind: "host-ledger", onSave, saveDisabled };
+    actions.set(entry);
+    return () =>
+      actions.update((current) => (current === entry ? null : current));
+  };
   const editorSource = $derived.by((): EmbeddedLedgerSource | undefined => {
     const { route, snapshot, activeFile } = controller.state;
     if (!ledgerEditor || route.path !== "/editor" || !snapshot) return;
@@ -79,6 +95,7 @@
       contents: file.contents,
       revision: revision.revision,
       line: Number(route.query.line) || undefined,
+      registerSaveAction,
       save: (contents, expectedRevision) =>
         controller.actions.saveFile(file.path, contents, expectedRevision, {
           reportStatus: false,
@@ -170,6 +187,7 @@
       canNavigateForward={controller.state.canNavigateForward}
       onBack={controller.actions.back}
       onForward={controller.actions.forward}
+      documentPath={editorPath}
       {details}
       {detailsLabel}
       {detailsTitle}

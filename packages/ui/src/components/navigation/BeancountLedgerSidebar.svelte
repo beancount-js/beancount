@@ -22,6 +22,7 @@
     <Button
       variant="ghost"
       size="icon-sm"
+      class="beancount-ledger-settings"
       aria-label="Open ledger settings"
       onclick={() => {
         controller.actions.openSettings();
@@ -50,9 +51,17 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.375rem 0.5rem;
+    padding: 0.125rem 0.5rem;
     border-bottom: 1px solid var(--sidebar-border, var(--border));
-    font-weight: 600;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  header :global(.beancount-ledger-settings) {
+    width: 1.5rem;
+    height: 1.5rem;
+    min-height: 0;
+    padding: 0;
   }
   header span {
     overflow: hidden;
