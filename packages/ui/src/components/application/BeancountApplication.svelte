@@ -28,6 +28,7 @@
   import * as Tooltip from "@lapismd/design-core/shadcn/tooltip";
 
   import { provideStudioPresentation } from "./presentation";
+  import type { EmbeddedLedgerSource } from "./embedded";
   import IncomeStatement from "../../domain/components/IncomeStatement.svelte";
   import BalanceSheet from "../../domain/components/BalanceSheet.svelte";
   import TrialBalance from "../../domain/components/TrialBalance.svelte";
@@ -46,6 +47,7 @@
     controller,
     displayMode = "auto",
     layoutStorage,
+    ledgerEditor,
     details,
     detailsLabel = "Details",
     detailsTitle = "Details",
@@ -54,6 +56,8 @@
     controller: BeancountController;
     displayMode?: AppShellDisplayMode;
     layoutStorage?: Storage;
+    /** Optional host editor for physical ledger files on the Editor route. */
+    ledgerEditor?: Snippet<[EmbeddedLedgerSource]>;
     /** Optional host-owned panel for future application extensions. */
     details?: Snippet;
     detailsLabel?: string;
@@ -61,6 +65,23 @@
     detailsMobileLabel?: string;
   } = $props();
   provideStudioPresentation(untrack(() => controller));
+  const editorSource = $derived.by((): EmbeddedLedgerSource | undefined => {
+    const { route, snapshot, activeFile } = controller.state;
+    if (!ledgerEditor || route.path !== "/editor" || !snapshot) return;
+    const file = snapshot.ledgerFiles.find(({ path }) => path === activeFile);
+    const revision = snapshot.revisions.find(({ path }) => path === activeFile);
+    if (!file || !revision) return;
+    return {
+      path: file.path,
+      contents: file.contents,
+      revision: revision.revision,
+      line: Number(route.query.line) || undefined,
+      save: (contents, expectedRevision) =>
+        controller.actions.saveFile(file.path, contents, expectedRevision, {
+          reportStatus: false,
+        }),
+    };
+  });
   const shell = untrack(
     () =>
       new AppShellController({
@@ -203,6 +224,8 @@
                 {:else if controller.state.route.path === "/accounts" || controller.state.route.params.account}<AccountDetails
                     account={controller.state.route.params.account ?? ""}
                   />
+                {:else if ledgerEditor && editorSource}
+                  {@render ledgerEditor(editorSource)}
                 {:else if controller.state.route.path === "/editor" || controller.state.route.path === "/directives"}<Editor
                   />
                 {:else if controller.state.route.path === "/query"}<Query />

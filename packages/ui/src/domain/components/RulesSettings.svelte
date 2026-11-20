@@ -624,7 +624,7 @@
 
 {#if project}
   <Dialog.Root bind:open={applyOpen}>
-    <Dialog.Content class="sm:max-w-xl">
+    <Dialog.Content data-beancount-portal class="sm:max-w-xl">
       <Dialog.Header>
         <Dialog.Title>Run rules</Dialog.Title>
         <Dialog.Description>

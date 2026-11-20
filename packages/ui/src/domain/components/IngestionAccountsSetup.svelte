@@ -1698,6 +1698,7 @@
 <Sheet.Root bind:open={setupSheetOpen}>
   <Sheet.Content
     side="right"
+    data-beancount-portal
     class="flex w-full flex-col gap-0 p-0 sm:max-w-xl"
   >
     <Sheet.Header class="border-b px-6 py-5 pr-14">

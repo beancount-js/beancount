@@ -20,7 +20,7 @@ owning implementation slices land.
 | BC-CORE-003 | Implemented | Loader and plugin specs cover plugin stages, ordering, unsupported plugins, and diagnostic failures.                                                                     |
 | BC-CORE-004 | Implemented | Filters and BeanQuery parser/query/source test suites plus UI report stories cover active query and report projections.                                                  |
 | BC-APP-001  | Implemented | Application catalog stories and controller unit tests cover active navigation, history, sidebar, mobile behavior, and controller isolation.                              |
-| BC-APP-002  | Implemented | Editor unit/story tests and app persistence cover standalone editing. The public embedded surface supplies source and a revision-aware save callback to the host. |
+| BC-APP-002  | Implemented | Editor unit/story tests and app persistence cover standalone editing. The full application exposes a host editor slot for physical ledger source and a revision-aware save callback. |
 | BC-APP-003  | Implemented | Table/report stories and browser tests cover sorting, filtering, pagination, interactions, accessibility, and geometry.                                                  |
 | BC-APP-004  | Implemented | Shared form components, form stories, `packages/ui/scripts/check-catalog.mjs`, and browser tests cover layout, picker, disclosure, and account identity behavior.        |
 | BC-APP-005  | Implemented | Catalog browser tests cover loading/error states, cancellation, themes, focus, overlays, containment, and mobile layouts.                                                |

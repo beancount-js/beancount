@@ -3,7 +3,8 @@ export interface EmbeddedLedgerSource {
   readonly path: string;
   readonly contents: string;
   readonly revision: string;
+  readonly line?: number;
   save(contents: string, expectedRevision: string): Promise<void>;
 }
 
-export { default as BeancountWorkspaceSurface } from "./BeancountWorkspaceSurface.svelte";
+export { default as BeancountApplication } from "./BeancountApplication.svelte";

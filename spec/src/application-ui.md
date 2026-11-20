@@ -11,7 +11,7 @@ controller instance.
 - Navigation covers all active product surfaces.
 - Keyboard, pointer, and mobile navigation remain usable.
 - Multiple controller instances do not share mutable project state.
-- Embedded hosts can mount the dashboard and ledger source without standalone shell chrome.
+- Embedded hosts can mount the complete Studio shell and its application routes.
 
 ## BC-APP-002 — Edit ledger source without losing document context
 
@@ -24,7 +24,7 @@ selection, and non-directive document markup.
 - Conflicting revisions are surfaced rather than overwritten silently.
 - Embedded editor controls retain native keyboard and pointer behavior.
 - Save and reload preserve canonical source semantics.
-- Embedded editors receive source text and a revision-aware save callback.
+- A host editor can replace the physical ledger editor with source text and a revision-aware save callback.
 
 ## BC-APP-003 — Present accounting tables and reports accessibly
 

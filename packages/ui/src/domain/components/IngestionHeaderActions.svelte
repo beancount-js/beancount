@@ -47,7 +47,10 @@
             class="h-8 cursor-pointer px-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
             >File</DropdownMenu.Trigger
           >
-          <DropdownMenu.Content class="!w-max min-w-44 whitespace-nowrap">
+          <DropdownMenu.Content
+            data-beancount-portal
+            class="!w-max min-w-44 whitespace-nowrap"
+          >
             <DropdownMenu.Sub>
               <DropdownMenu.SubTrigger class="pl-8"
                 >Open source</DropdownMenu.SubTrigger
@@ -82,7 +85,10 @@
             class="h-8 cursor-pointer px-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
             >Edit</DropdownMenu.Trigger
           >
-          <DropdownMenu.Content class="!w-max min-w-48 whitespace-nowrap">
+          <DropdownMenu.Content
+            data-beancount-portal
+            class="!w-max min-w-48 whitespace-nowrap"
+          >
             <DropdownMenu.Item
               inset
               class="whitespace-nowrap"
