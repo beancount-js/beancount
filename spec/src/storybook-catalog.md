@@ -47,7 +47,7 @@ themes, and the production build without requiring screenshot baselines. Ingesti
 MUST exercise the Sources toolbar, bundled bank marks, merchant page size, and rule action menu.
 The fixture service can validate host-managed configuration against a scoped
 list of credential references and exercise the fixed key mask, grouped draft
-visibility controls, and write-only rotation in an embedded preview.
+visibility controls, flush action geometry, and write-only rotation in an embedded preview.
 Navigation checks verify the Settings button placement, icon centering, visible
 hover feedback, and return destination. Review checks cover row-wide hover
 feedback at either button and the transaction body surface.

@@ -99,7 +99,7 @@
   }
 </script>
 
-<div class="w-full min-w-0">
+<div class="managed-secret-field w-full min-w-0">
   <InputGroup.Root aria-label={ariaLabel} class="min-w-0">
     {#if editing}
       <InputGroup.Input
@@ -116,7 +116,10 @@
         disabled={saving || disabled}
         onkeydown={handleInputKey}
       />
-      <InputGroup.Addon align="inline-end" class="ml-auto shrink-0">
+      <InputGroup.Addon
+        align="inline-end"
+        class="key-edit-actions ml-auto shrink-0"
+      >
         <ButtonGroup.Root aria-label="Key edit actions">
           <Button
             type="button"
@@ -193,3 +196,29 @@
       {error}
     </p>{/if}
 </div>
+
+<style>
+  .managed-secret-field :global(.key-edit-actions) {
+    align-self: stretch;
+    padding: 0;
+  }
+
+  .managed-secret-field
+    :global(.key-edit-actions > [data-slot="button-group"]) {
+    align-self: stretch;
+  }
+
+  .managed-secret-field :global(.key-edit-actions button) {
+    height: auto;
+    border: 0;
+  }
+
+  .managed-secret-field :global(.key-edit-actions button:first-child) {
+    border-radius: 0;
+  }
+
+  .managed-secret-field
+    :global(.key-edit-actions [data-slot="button-group-separator"]) {
+    margin-block: 0;
+  }
+</style>

@@ -60,7 +60,9 @@ advanced forms, and Brandfetch settings. Hosts that accept credential writes
 MUST present the stored state as fixed dots in a full-width input-style field with a
 trailing text-only key action. The action replaces the mask with a blank password
 input beside a button group with visible separators between Show or Hide, Save,
-and Cancel. Show reveals only the draft and each new edit starts masked.
+and Cancel. The buttons MUST fill the field height and reach its trailing edge,
+with square corners where the first button meets the input. Show reveals only
+the draft and each new edit starts masked.
 
 ### Acceptance details
 
