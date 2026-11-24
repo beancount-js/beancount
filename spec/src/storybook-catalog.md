@@ -49,4 +49,5 @@ themes, and the production build without requiring screenshot baselines.
 
 - Each public story family has substantive Docs content.
 - Browser checks exercise keyboard and pointer behavior, including whether the inline editor controls receive pointer hits.
+- Browser checks exercise tooltip surfaces across color modes.
 - Passing automation does not claim human visual approval.

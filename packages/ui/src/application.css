@@ -2,6 +2,24 @@
 @import "./domain/styles/journal-table.css";
 @import "./domain/components/tree-table/tree-table.css";
 
+/* Chart actions portal their tooltip to the document body. */
+[data-chart-tooltip] {
+  z-index: 50;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background-color: var(--popover, var(--background, Canvas));
+  color: var(--popover-foreground, var(--foreground, CanvasText));
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+[data-chart-tooltip] em {
+  font-style: normal;
+  color: var(--muted-foreground, inherit);
+}
+
 /* Copied utility state classes cannot override Design Core's semantic item
    rules. Keep application selection treatments explicit, including portals. */
 [data-beancount-toggle]

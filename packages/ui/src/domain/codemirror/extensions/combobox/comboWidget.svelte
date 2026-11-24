@@ -1,6 +1,6 @@
 <script lang="ts">
   import FilterCommandPicker from "../../../../components/forms/FilterCommandPicker.svelte";
-  import { Pencil } from "@lucide/svelte";
+  import { Edit } from "@lucide/svelte";
   import { readable } from "svelte/store";
   import { untrack } from "svelte";
   import { useContext } from "../../../context";
@@ -83,7 +83,7 @@
 >
   {#if isAccount}
     <span class="cm-inline-account__pencil" aria-hidden="true">
-      <Pencil size={12} />
+      <Edit size={12} />
     </span>
   {/if}
   <FilterCommandPicker

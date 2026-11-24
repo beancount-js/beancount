@@ -52,6 +52,7 @@
 
 <div
   class="beancount-shell"
+  data-embedded={embedded || undefined}
   data-mobile={controller.mobile.resolvedMode === "mobile"}
 >
   <nav aria-label="Application navigation" class="beancount-shell__header">
@@ -119,11 +120,13 @@
         {:else}
           <AppShell.Sidebar.Header
             ><div class="beancount-project-banner" data-project-banner>
-              <div class="beancount-project-banner__mark" aria-hidden="true">
-                B
-              </div>
+              {#if !embedded}
+                <div class="beancount-project-banner__mark" aria-hidden="true">
+                  B
+                </div>
+              {/if}
               <div class="beancount-project-banner__identity">
-                <p>Beancount Studio</p>
+                {#if !embedded}<p>Beancount Studio</p>{/if}
                 <span data-project-name>{projectName}</span>
               </div>
               {#if onOpenSettings}<Button
@@ -208,6 +211,20 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem;
+  }
+  .beancount-shell[data-embedded] .beancount-project-banner {
+    padding-block: 0;
+  }
+  .beancount-shell[data-embedded] :global(.beancount-shell__surface),
+  .beancount-shell[data-embedded]
+    :global(
+      .beancount-shell__surface [data-ui-part="mobile-lane"][data-side="left"]
+    ),
+  .beancount-shell[data-embedded]
+    :global(
+      .beancount-shell__surface [data-ui-part="sidebar"][data-side="left"]
+    ) {
+    background: transparent;
   }
   .beancount-project-banner__mark {
     display: grid;

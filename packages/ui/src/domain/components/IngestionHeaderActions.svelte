@@ -9,6 +9,7 @@
   import { FoldVertical } from "@lucide/svelte";
   import { Landmark } from "@lucide/svelte";
   import { Pencil } from "@lucide/svelte";
+  import { ListOrdered, Wand2 } from "@lucide/svelte";
   import { Play } from "@lucide/svelte";
   import { Plus } from "@lucide/svelte";
   import { RefreshCw } from "@lucide/svelte";
@@ -582,6 +583,27 @@
           </Tooltip.Root>
         {/if}
       {:else if header.kind === "ledger" || header.kind === "host-ledger"}
+        {#if header.kind === "host-ledger" && header.commands}
+          {#each [{ label: "Format ledger", icon: Wand2, run: header.commands.onFormat }, { label: "Go to line", icon: ListOrdered, run: header.commands.onGotoLine }] as { label, icon: Icon, run } (label)}
+            <Tooltip.Root>
+              <Tooltip.Trigger>
+                {#snippet child({ props })}
+                  <Button
+                    {...props}
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={label}
+                    onclick={run}
+                  >
+                    <Icon aria-hidden="true" />
+                  </Button>
+                {/snippet}
+              </Tooltip.Trigger>
+              <Tooltip.Content>{label}</Tooltip.Content>
+            </Tooltip.Root>
+          {/each}
+        {/if}
         <Tooltip.Root>
           <Tooltip.Trigger>
             {#snippet child({ props })}

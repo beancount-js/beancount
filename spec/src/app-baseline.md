@@ -8,10 +8,10 @@ application shell for mounting inside a host workspace. The embedding host
 provides the data source, disposes the controller, and can supply its own
 physical ledger editor. The same entry point provides a companion ledger
 sidebar and CodeMirror enhancements that initialize from the host editor's
-document. A supplied editor can register its save action with the Studio page
-toolbar. The application's
-`embedded` option lets the host retain ownership of the main accessibility
-landmark. The matching `embedded.css` entry uses the host theme and scopes
+document. A supplied editor can register Format, Go To Line, and Save with the Studio
+page toolbar. The application's `embedded` option lets the host retain
+ownership of the main accessibility landmark and supplies an unbranded
+ledger sidebar that inherits the host surface. The matching `embedded.css` entry uses the host theme and scopes
 Studio utilities to the application, sidebar, and overlays.
 The UI archive includes its source and the declaration dependencies required
 to type-check the public interfaces in an independent consumer.

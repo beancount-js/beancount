@@ -77,9 +77,15 @@
   const registerSaveAction: EmbeddedLedgerSource["registerSaveAction"] = (
     onSave,
     saveDisabled,
+    commands,
   ) => {
     const actions = controller.workspace.headerActions;
-    const entry: HeaderActions = { kind: "host-ledger", onSave, saveDisabled };
+    const entry: HeaderActions = {
+      kind: "host-ledger",
+      onSave,
+      saveDisabled,
+      commands,
+    };
     actions.set(entry);
     return () =>
       actions.update((current) => (current === entry ? null : current));

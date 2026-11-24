@@ -4,7 +4,8 @@
 
 **Requirement.** The active UI MUST compose the Design Core shell with project,
 ledger, route, query-history, sidebar, and navigation state owned by each
-controller instance.
+controller instance. An embedded sidebar MUST inherit the host surface and
+show the ledger name without Studio branding at every supported width.
 
 ### Acceptance details
 
@@ -24,15 +25,16 @@ place its icon-only Save action in the page toolbar.
 ### Acceptance details
 
 - Conflicting revisions are surfaced rather than overwritten silently.
-- Each account has a directly clickable pencil with an unobstructed target that preserves the editor line height.
+- Each account has the same directly clickable pencil-in-a-square icon as the Editor navigation item, with an unobstructed target that preserves the editor line height.
 - Save and reload preserve canonical source semantics.
-- Host editors can use Studio’s ruler, pickers, and completion with the shared CodeMirror runtime and register their revision-aware save action in the toolbar.
+- Host editors can use Studio’s ruler, pickers, and completion with the shared CodeMirror runtime and register icon-only Format and Go To Line commands before their revision-aware Save action in the toolbar.
 
 ## BC-APP-003 — Present accounting tables and reports accessibly
 
 **Requirement.** Journal, account, query, transaction, and report views MUST
 render their accounting data with usable sorting, filtering, pagination,
-selection, and responsive containment.
+selection, and responsive containment. Account chart and Area Map tooltips
+MUST have an opaque surface using the active theme.
 
 ### Acceptance details
 
