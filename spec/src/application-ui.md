@@ -52,7 +52,9 @@ Studio controls, with one aligned label/value grid per scope and portable
 account identity rendered consistently across forms, tables, and editors.
 Host-managed credentials MUST show connection status in connection cards,
 advanced forms, and Brandfetch settings. Hosts that accept credential writes
-MUST offer a labeled, masked entry dialog that updates the field’s fixed slot.
+MUST present the stored state as fixed dots in a full-width input-style field with a
+trailing key action and icon. The action replaces the mask with a labeled password
+input that fills the available space beside Save and Cancel.
 
 ### Acceptance details
 

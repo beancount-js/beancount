@@ -46,7 +46,7 @@ component inventory, interactions, accessibility, responsive containment,
 themes, and the production build without requiring screenshot baselines. Ingestion stories
 MUST exercise the Sources toolbar, merchant page size, and rule action menu.
 The fixture service can validate host-managed configuration against a scoped
-list of credential references and exercise write-only rotation in an embedded preview.
+list of credential references and exercise the fixed key mask and write-only rotation in an embedded preview.
 
 ### Acceptance details
 
