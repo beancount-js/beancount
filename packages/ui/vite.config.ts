@@ -38,6 +38,7 @@ export default defineConfig({
       "@lapismd/design-core/shadcn/dropdown-menu",
       "@lapismd/design-core/shadcn/empty",
       "@lapismd/design-core/shadcn/input",
+      "@lapismd/design-core/shadcn/input-group",
       "@lapismd/design-core/shadcn/pagination",
       "@lapismd/design-core/shadcn/popover",
       "@lapismd/design-core/shadcn/progress",

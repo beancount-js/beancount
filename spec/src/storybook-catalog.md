@@ -44,9 +44,10 @@ in the same order.
 **Requirement.** Catalog validation MUST cover public story documentation,
 component inventory, interactions, accessibility, responsive containment,
 themes, and the production build without requiring screenshot baselines. Ingestion stories
-MUST exercise the Sources toolbar, merchant page size, and rule action menu.
+MUST exercise the Sources toolbar, bundled bank marks, merchant page size, and rule action menu.
 The fixture service can validate host-managed configuration against a scoped
-list of credential references and exercise the fixed key mask and write-only rotation in an embedded preview.
+list of credential references and exercise the fixed key mask, grouped draft
+visibility controls, and write-only rotation in an embedded preview.
 Navigation checks verify that Settings follows the mode controls or Back, opens
 Accounts, and preserves the return destination.
 

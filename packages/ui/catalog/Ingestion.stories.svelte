@@ -90,6 +90,15 @@
     for (const logo of sourceLogos) {
       await waitFor(() => expect(logo.naturalWidth).toBeGreaterThan(0));
     }
+    for (const bank of ["Monzo Bank", "Starling Bank"]) {
+      const heading = await canvas.findByRole("heading", { name: bank });
+      const logo = heading.closest("article")!.querySelector("img")!;
+      await waitFor(() => expect(logo.naturalWidth).toBeGreaterThan(0));
+      const url = new URL(logo.currentSrc);
+      expect(
+        url.protocol === "data:" || url.origin === window.location.origin,
+      ).toBe(true);
+    }
     await userEvent.click(
       canvas.getByRole("button", { name: "Switch to edit mode" }),
     );
@@ -215,6 +224,16 @@
     for (const title of titles) {
       expect(getComputedStyle(title).fontSize).toBe("12px");
       expect(getComputedStyle(title).lineHeight).toBe("16px");
+    }
+    if (import.meta.env.MODE === "test") {
+      const dialog = reviewTitle.closest<HTMLElement>('[role="dialog"]')!;
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Close" }),
+      );
+      await waitFor(() => {
+        expect(dialog).not.toBeInTheDocument();
+        expect(getComputedStyle(canvasElement).pointerEvents).not.toBe("none");
+      });
     }
   }}
   >{#snippet template()}<ApplicationHarness

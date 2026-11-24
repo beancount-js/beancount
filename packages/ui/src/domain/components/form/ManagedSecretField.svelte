@@ -1,8 +1,9 @@
 <script lang="ts">
   import { onDestroy, tick } from "svelte";
-  import { Pencil, Save, X } from "@lucide/svelte";
+  import { Eye, EyeOff, Save, X } from "@lucide/svelte";
   import { Button } from "@lapismd/design-core/shadcn/button";
-  import { Input } from "@lapismd/design-core/shadcn/input";
+  import * as ButtonGroup from "@lapismd/design-core/shadcn/button-group";
+  import * as InputGroup from "@lapismd/design-core/shadcn/input-group";
   import type {
     StoreIngestionCredential,
     IngestionConfigResponse,
@@ -35,11 +36,15 @@
   const lifetime = new AbortController();
   onDestroy(() => lifetime.abort());
   let editing = $state(false);
+  let revealed = $state(false);
   let saving = $state(false);
   let draft = $state("");
   let error = $state("");
   let input = $state<HTMLInputElement | null>(null);
   let editButton = $state<HTMLButtonElement | null>(null);
+  const visibilityAction = $derived(
+    revealed ? "Hide key value" : "Show key value",
+  );
 
   async function startEditing() {
     editing = true;
@@ -49,6 +54,7 @@
 
   async function closeEditor() {
     draft = "";
+    revealed = false;
     error = "";
     editing = false;
     await tick();
@@ -94,50 +100,64 @@
 </script>
 
 <div class="w-full min-w-0">
-  <div
-    role="group"
-    aria-label={ariaLabel}
-    class="key-field flex min-h-9 w-full min-w-0 items-center gap-2 rounded-md border border-input bg-background py-0.5 pl-3 pr-1 text-sm shadow-sm"
-  >
+  <InputGroup.Root aria-label={ariaLabel} class="min-w-0">
     {#if editing}
-      <Input
+      <InputGroup.Input
         bind:ref={input}
         bind:value={draft}
         class="min-w-0 flex-1"
-        type="password"
+        type={revealed ? "text" : "password"}
         aria-label="Key value"
         aria-invalid={Boolean(error)}
         placeholder={configured ? "Enter new key" : "Enter key"}
         autocomplete="new-password"
+        autocapitalize="off"
         spellcheck={false}
         disabled={saving || disabled}
         onkeydown={handleInputKey}
       />
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        class="shrink-0"
-        disabled={saving || disabled}
-        onclick={save}
-      >
-        <Save data-icon="inline-start" aria-hidden="true" />
-        {saving ? "Saving…" : "Save"}
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        class="shrink-0"
-        aria-label="Cancel key edit"
-        title="Cancel key edit"
-        disabled={saving}
-        onclick={closeEditor}
-      >
-        <X aria-hidden="true" />
-      </Button>
+      <InputGroup.Addon align="inline-end" class="ml-auto shrink-0">
+        <ButtonGroup.Root aria-label="Key edit actions">
+          <Button
+            type="button"
+            variant="secondary"
+            size="icon-sm"
+            aria-label={visibilityAction}
+            title={visibilityAction}
+            disabled={saving || disabled}
+            onclick={() => (revealed = !revealed)}
+          >
+            {#if revealed}<EyeOff aria-hidden="true" />{:else}<Eye
+                aria-hidden="true"
+              />{/if}
+          </Button>
+          <ButtonGroup.Separator />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={saving || disabled}
+            onclick={save}
+          >
+            <Save data-icon="inline-start" aria-hidden="true" />
+            {saving ? "Saving…" : "Save"}
+          </Button>
+          <ButtonGroup.Separator />
+          <Button
+            type="button"
+            variant="secondary"
+            size="icon-sm"
+            aria-label="Cancel key edit"
+            title="Cancel key edit"
+            disabled={saving}
+            onclick={closeEditor}
+          >
+            <X aria-hidden="true" />
+          </Button>
+        </ButtonGroup.Root>
+      </InputGroup.Addon>
     {:else}
-      <span class="min-w-0 flex-1 truncate text-muted-foreground">
+      <span class="min-w-0 flex-1 truncate pl-3 text-sm text-muted-foreground">
         {#if configured}
           <span aria-hidden="true" data-key-mask class="tracking-wider"
             >••••••••</span
@@ -148,22 +168,22 @@
         {/if}
       </span>
       {#if storage && storeCredential && target}
-        <Button
-          bind:ref={editButton}
-          type="button"
-          variant="ghost"
-          size="sm"
-          class="shrink-0"
-          aria-label={`${action} (${ariaLabel})`}
-          {disabled}
-          onclick={startEditing}
-        >
-          <Pencil data-icon="inline-start" aria-hidden="true" />
-          {action}
-        </Button>
+        <InputGroup.Addon align="inline-end" class="ml-auto shrink-0">
+          <Button
+            bind:ref={editButton}
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={`${action} (${ariaLabel})`}
+            {disabled}
+            onclick={startEditing}
+          >
+            {action}
+          </Button>
+        </InputGroup.Addon>
       {/if}
     {/if}
-  </div>
+  </InputGroup.Root>
   {#if editing && storage === "session"}
     <p class="mt-1 text-xs text-muted-foreground">
       Use a test key. This preview clears keys when it closes.
@@ -173,18 +193,3 @@
       {error}
     </p>{/if}
 </div>
-
-<style>
-  .key-field :global(input) {
-    height: 2rem;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .key-field:has(:global(input:focus-visible)) {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-</style>

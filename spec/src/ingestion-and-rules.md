@@ -9,11 +9,14 @@ credential choices MUST use those references for source and brand credentials,
 including structured forms and YAML validation. If the host supports writing credentials, each
 source and Brandfetch MUST expose a value update for its own stable reference.
 
+The marks come from the banks’ own sites. [Monzo](https://static-assets.monzo.com/monzo-com/200b145e14767bb396621512d300a0c688f9c7fb/_next/static/media/favicon.4c6ebc6f.svg) · [Starling](https://www.starlingbank.com/media-library/sb-logo.png)
+
 ### Acceptance details
 
 - Credentials are represented by host-owned secret references.
 - Connector discovery and configuration produce actionable diagnostics.
 - Fixture and route tests do not claim qualification of external credentials.
+- Monzo and Starling source cards use bundled bank marks when no merchant image is available.
 
 ## BC-ING-002 — Import and synchronize repeatably
 

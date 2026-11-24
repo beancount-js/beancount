@@ -30,7 +30,7 @@ an owning canonical specification chapter in the same change.
 
 ### Acceptance details
 
-- Product paths map to their owning chapters, including the Studio shell, sidebar settings controls, editor command, ingestion control, host credential presentation and entry, and chart tooltip contracts used by embedding hosts.
+- Product paths map to their owning chapters, including the Studio shell, sidebar settings controls, editor command, ingestion controls and bank marks, host credential presentation and entry, and chart tooltips.
 - Package graph, archive build, public entry point, and inventory changes update architecture and governance requirements, including changes to the host-facing Studio shell and private catalog fixture entry points.
 - Tests, fixtures, generated output, dependencies, and MDX mirrors are excluded.
 - Repository guidance requires requirement search, the spec-validator skill, and focused gates.

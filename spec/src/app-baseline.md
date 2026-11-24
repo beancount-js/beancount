@@ -18,7 +18,8 @@ to type-check the public interfaces in an independent consumer.
 Embedded ingestion uses Studio controls for toolbar actions, menus, and pagination.
 Hosts can supply credential reference choices and availability through the
 ingestion configuration response and accept write-only credential updates by slot. Managed fields render a
-fixed mask with the update action inside the field.
+fixed mask with the update action inside the field and use Design Core input and
+button groups when editing. The UI archive includes the built-in bank marks.
 Packed domain dependencies resolve without private source aliases. The private UI archive also provides a catalog fixture entry for host previews that exercise Studio's deterministic application services against their own disposable vault.
 
 ## BC-ARCH-001 — Separate presentation, host, and domain ownership

@@ -13,6 +13,8 @@
   import { Badge } from "@lapismd/design-core/shadcn/badge";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import { Input } from "@lapismd/design-core/shadcn/input";
+  import monzoLogo from "../ingestion/assets/monzo.svg?url";
+  import starlingLogo from "../ingestion/assets/starling.png?url";
   import {
     isConnectorSource,
     isGroupedSource,
@@ -89,6 +91,10 @@
   const availableSamples = $derived(
     availableIngestionSamples(sources, samples),
   );
+  const connectorLogos = new Map([
+    ["monzo", monzoLogo],
+    ["starling", starlingLogo],
+  ]);
 
   let openById = $state<Record<string, boolean>>({});
   let failedMerchantLogoIds = $state(new Set<string>());
@@ -222,6 +228,7 @@
       {@const grouped = isGroupedSource(source)}
       {@const status = sourceStatus(source)}
       {@const merchant = merchantFor(source)}
+      {@const connectorLogo = connectorLogos.get(source.kind)}
       <article
         class="overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-sm"
         data-ingestion-connection-card
@@ -254,6 +261,12 @@
                   onerror={() => markMerchantLogoFailed(merchant.merchantId)}
                 />
               </span>
+            {:else if connectorLogo}
+              <img
+                class="size-9 shrink-0 rounded-md object-contain"
+                src={connectorLogo}
+                alt=""
+              />
             {:else}
               <span
                 class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-rose-200 text-sm font-semibold text-rose-800"
@@ -527,18 +540,27 @@
       </p>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {#each availableSamples as sample (sample.id)}
+          {@const connectorLogo = connectorLogos.get(sample.template.kind)}
           <article
             class="flex min-h-44 flex-col gap-3 rounded-xl border border-border bg-background p-4 text-foreground shadow-sm transition-colors hover:border-foreground/20 hover:bg-muted/40 hover:shadow-md"
             data-ingestion-sample-card
             data-ingestion-surface
           >
             <div class="flex items-start gap-3">
-              <div
-                class="grid size-9 shrink-0 place-items-center rounded-md text-xs font-semibold text-primary-foreground {sample.accentClass}"
-                aria-hidden="true"
-              >
-                {sample.initials}
-              </div>
+              {#if connectorLogo}
+                <img
+                  class="size-9 shrink-0 rounded-md object-contain"
+                  src={connectorLogo}
+                  alt=""
+                />
+              {:else}
+                <div
+                  class="grid size-9 shrink-0 place-items-center rounded-md text-xs font-semibold text-primary-foreground {sample.accentClass}"
+                  aria-hidden="true"
+                >
+                  {sample.initials}
+                </div>
+              {/if}
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="text-sm font-semibold">{sample.name}</h3>
