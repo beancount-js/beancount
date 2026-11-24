@@ -7,6 +7,8 @@ ledger, route, query-history, sidebar, and navigation state owned by each
 controller instance. An embedded sidebar MUST inherit the host surface and
 begin with navigation controls at every supported width. The Settings icon MUST
 sit to the right of the three navigation modes and move beside Back in settings.
+It MUST be centered in its button and give visible hover feedback in both rows.
+The Review tree row MUST share a single hover surface across its disclosure and label.
 The gear opens Accounts from either row and Back restores the prior ledger view.
 
 ### Acceptance details
@@ -38,7 +40,8 @@ render their accounting data with usable sorting, filtering, pagination,
 selection, and responsive containment. Account chart and Area Map tooltips
 MUST have an opaque surface using the active theme. Manage Merchants MUST
 use the shared Select for page size, and the rule actions menu MUST retain
-compact icon sizing in embedded hosts.
+compact icon sizing in embedded hosts. The Review transaction body MUST use the
+theme background used by other tables.
 
 ### Acceptance details
 

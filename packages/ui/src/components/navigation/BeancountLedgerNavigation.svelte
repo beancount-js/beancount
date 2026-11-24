@@ -378,15 +378,16 @@
                 <div class="flex flex-col gap-1">
                   <div
                     class={cn(
-                      "flex items-center rounded-md",
+                      "flex items-center rounded-md transition-colors",
                       isLedgerSettingActive("/records", activeViewPath) ||
                         isLedgerSettingActive(
                           "/import/merchants",
                           activeViewPath,
                         )
-                        ? "border border-sidebar-border bg-background text-sidebar-accent-foreground shadow-sm"
-                        : "text-muted-foreground",
+                        ? "border border-sidebar-border bg-background text-sidebar-accent-foreground shadow-sm hover:bg-background"
+                        : "text-muted-foreground hover:bg-background hover:text-sidebar-foreground",
                     )}
+                    data-settings-group="review"
                   >
                     <Button
                       type="button"
@@ -1208,14 +1209,8 @@
     justify-content: flex-start;
     font-size: 0.75rem;
   }
-  :global(
-      [data-ledger-settings-sidebar] [data-settings-group="import"] > button
-    ),
-  :global(
-      [data-ledger-settings-sidebar]
-        [data-settings-group="import"]
-        > button:hover
-    ) {
+  :global([data-ledger-settings-sidebar] [data-settings-group] > button),
+  :global([data-ledger-settings-sidebar] [data-settings-group] > button:hover) {
     background: transparent !important;
     color: inherit !important;
     box-shadow: none !important;

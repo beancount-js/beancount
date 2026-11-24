@@ -48,8 +48,9 @@ MUST exercise the Sources toolbar, bundled bank marks, merchant page size, and r
 The fixture service can validate host-managed configuration against a scoped
 list of credential references and exercise the fixed key mask, grouped draft
 visibility controls, and write-only rotation in an embedded preview.
-Navigation checks verify that Settings follows the mode controls or Back, opens
-Accounts, and preserves the return destination.
+Navigation checks verify the Settings button placement, icon centering, visible
+hover feedback, and return destination. Review checks cover row-wide hover
+feedback at either button and the transaction body surface.
 
 ### Acceptance details
 

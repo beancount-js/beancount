@@ -38,7 +38,7 @@
     type="button"
     variant="ghost"
     size="icon-sm"
-    class="shrink-0"
+    class="beancount-settings-action shrink-0"
     aria-label="Project settings"
     title="Ledger settings"
     onclick={onOpenSettings ?? (() => controller.actions.openSettings())}
@@ -225,7 +225,10 @@
   .beancount-navigation :global([data-ledger-file-row]),
   .beancount-navigation :global([data-ledger-folder-row]),
   .beancount-navigation :global([data-ledger-tag-row]),
-  .beancount-navigation :global([data-ledger-settings-sidebar] button) {
+  .beancount-navigation
+    :global(
+      [data-ledger-settings-sidebar] button:not(.beancount-settings-action)
+    ) {
     justify-content: flex-start;
   }
   .beancount-navigation :global(label > input) {
@@ -327,10 +330,18 @@
   }
   .beancount-navigation
     :global(
-      [data-ledger-settings-sidebar] button:not([aria-current="page"]):hover
+      [data-ledger-settings-sidebar]
+        button:not([aria-current="page"], .beancount-settings-action):hover
     ) {
     background: var(--sidebar-accent, var(--accent));
     color: var(--sidebar-accent-foreground, var(--foreground));
+  }
+  .beancount-navigation :global(.beancount-settings-action:hover) {
+    background-color: color-mix(
+      in srgb,
+      var(--sidebar-foreground, var(--foreground)) 10%,
+      transparent
+    );
   }
   .beancount-navigation
     :global([data-ledger-settings-sidebar] button[aria-current="page"]),

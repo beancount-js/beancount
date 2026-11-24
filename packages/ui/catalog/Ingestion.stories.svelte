@@ -24,6 +24,12 @@
     await expect(
       await canvas.findByRole("button", { name: "Review Example bookshop" }),
     ).toBeVisible();
+    const transaction = canvas.getByRole("group", {
+      name: "Review Example bookshop",
+    });
+    expect(getComputedStyle(transaction.parentElement!).backgroundColor).toBe(
+      getComputedStyle(document.body).backgroundColor,
+    );
     await waitFor(() =>
       expect(
         canvas.getByRole("button", { name: "Accept 1 ready transaction" }),

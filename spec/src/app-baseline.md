@@ -15,7 +15,8 @@ ledger sidebar that inherits the host surface and starts with navigation control
 Studio utilities to the application, sidebar, and overlays.
 The UI archive includes its source and the declaration dependencies required
 to type-check the public interfaces in an independent consumer.
-Embedded ingestion uses Studio controls for toolbar actions, menus, and pagination.
+Embedded ingestion uses Studio controls for toolbar actions, menus, and
+pagination and the host theme for the sidebar hover and review table surfaces.
 Hosts can supply credential reference choices and availability through the
 ingestion configuration response and accept write-only credential updates by slot. Managed fields render a
 fixed mask with the update action inside the field and use Design Core input and
