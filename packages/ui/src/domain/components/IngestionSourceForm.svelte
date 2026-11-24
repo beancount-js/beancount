@@ -73,6 +73,7 @@
     issues = [],
     credentialAvailable,
     merchantCredentialAvailable,
+    credentialOptions,
     envKeys = [],
     projectId,
     openSections = [...sourceFormSections],
@@ -87,6 +88,7 @@
     issues?: FormValidationIssue[];
     credentialAvailable?: boolean;
     merchantCredentialAvailable?: boolean;
+    credentialOptions?: SourceFormContext["credentialOptions"];
     envKeys?: string[];
     projectId?: string;
     openSections?: string[];
@@ -128,6 +130,7 @@
     accounts,
     projectId,
     envKeys,
+    credentialOptions,
     credentialAvailable,
     merchantCredentialAvailable,
   } satisfies SourceFormContext);
@@ -168,7 +171,9 @@
     if (credentialAvailable === false) {
       next.push({
         fieldId: "api.secretRef",
-        message: "Credential is not available in this environment",
+        message: credentialOptions
+          ? "Choose an available Lapis secret"
+          : "Credential is not available in this environment",
         severity: "warning",
       });
     }

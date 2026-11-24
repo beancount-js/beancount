@@ -50,6 +50,8 @@ compact icon sizing in embedded hosts.
 **Requirement.** Structured forms MUST use public Design Core forms and shared
 Studio controls, with one aligned label/value grid per scope and portable
 account identity rendered consistently across forms, tables, and editors.
+Host-managed credential fields MUST select an available reference in the same
+way across connection cards, advanced source forms, and Brandfetch settings.
 
 ### Acceptance details
 

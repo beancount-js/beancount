@@ -61,7 +61,11 @@ export interface IngestionSource {
   allowedAccounts?: string[];
 }
 
+export type IngestionCredentialOption = { value: string; label: string };
+
 export interface IngestionConfigResponse {
+  /** Present, including when empty, if the host manages all credentials. */
+  credentialOptions?: IngestionCredentialOption[];
   version: 1 | 2 | 3;
   brandfetch?: BrandfetchEnrichmentConfig;
   reconciliation?: IngestionReconciliationConfig;

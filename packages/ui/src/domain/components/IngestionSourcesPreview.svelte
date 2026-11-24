@@ -1,6 +1,10 @@
 <script lang="ts">
   import FilterCommandPicker from "../../components/forms/FilterCommandPicker.svelte";
 
+  import ManagedSecretField from "./form/ManagedSecretField.svelte";
+  import type { IngestionCredentialOption } from "../ingestion/types";
+  import { withSourceSecretRef } from "../ingestion/source-form";
+
   import { ArrowRight } from "@lucide/svelte";
   import { ChevronDown } from "@lucide/svelte";
   import { RefreshCw } from "@lucide/svelte";
@@ -36,6 +40,7 @@
     sources,
     samples = [],
     envKeys = [],
+    credentialOptions,
     connectionStatuses = {},
     merchantsById = {},
     onChange,
@@ -48,6 +53,7 @@
     sources: EditableIngestionSource[];
     samples?: IngestionSample[];
     envKeys?: string[];
+    credentialOptions?: IngestionCredentialOption[];
     connectionStatuses?: Record<
       string,
       {
@@ -112,7 +118,7 @@
 
   function withApi(
     source: EditableIngestionSource,
-    patch: Partial<{ endpoint: string; baseUrl: string; secretRef: string }>,
+    patch: Partial<{ endpoint: string; baseUrl: string }>,
   ): EditableIngestionSource {
     return {
       ...source,
@@ -125,12 +131,7 @@
     source: EditableIngestionSource,
     secretRef: string,
   ) {
-    onChange(
-      index,
-      isConnectorSource(source)
-        ? withConfig(source, { secretRef })
-        : withApi(source, { secretRef }),
-    );
+    onChange(index, withSourceSecretRef(source, secretRef));
   }
 
   function updateEndpoint(
@@ -313,7 +314,7 @@
               >
                 Setup
               </p>
-              {#if customSetup}
+              {#if customSetup && !credentialOptions}
                 <div class="space-y-2 [&_p]:leading-relaxed">
                   {@html customSetup}
                 </div>
@@ -334,8 +335,13 @@
                     and create an API key.
                   </li>
                   <li>
-                    Paste your API key below (or switch to Environment and enter
-                    a variable name) and connect.
+                    {#if credentialOptions}
+                      Choose the API key from Lapis secrets and update the
+                      connection.
+                    {:else}
+                      Paste your API key below (or switch to Environment and
+                      enter a variable name) and connect.
+                    {/if}
                   </li>
                   <li>Then head to Review imports to fetch and categorise.</li>
                 </ol>
@@ -348,56 +354,65 @@
                   >API Key</span
                 >
                 <div class="flex flex-col items-stretch gap-2">
-                  <SegmentedControl
-                    value={mode}
-                    options={["env", "inline"]}
-                    labels={{ env: "Environment", inline: "Inline" }}
-                    ariaLabel={`API Key source for ${source.name || "source"}`}
-                    onChange={(next) => {
-                      const nextMode = next as SecretMode;
-                      if (nextMode === mode) return;
-                      updateSecret(
-                        index,
-                        source,
-                        secretStoredValue(nextMode, ""),
-                      );
-                    }}
-                  />
-                  {#if mode === "env"}
-                    <FilterCommandPicker
-                      value={secretDisplayValue(secretRef)}
-                      options={envOptions}
-                      allowCustom={true}
-                      fullWidth={true}
-                      label="Environment variable"
-                      placeholder="Search project .env keys..."
-                      emptyLabel="No matching .env keys. Type a custom name."
+                  {#if credentialOptions}
+                    <ManagedSecretField
+                      value={secretRef ?? ""}
+                      options={credentialOptions}
                       ariaLabel={`API Key for ${source.name || "source"}`}
-                      onChange={(next) =>
-                        updateSecret(
-                          index,
-                          source,
-                          secretStoredValue(mode, next),
-                        )}
+                      onChange={(next) => updateSecret(index, source, next)}
                     />
                   {:else}
-                    <Input
-                      type="password"
-                      autocomplete="off"
-                      spellcheck={false}
-                      aria-label={`API Key for ${source.name || "source"}`}
-                      placeholder="Paste API key"
-                      value={secretDisplayValue(secretRef)}
-                      oninput={(event) =>
+                    <SegmentedControl
+                      value={mode}
+                      options={["env", "inline"]}
+                      labels={{ env: "Environment", inline: "Inline" }}
+                      ariaLabel={`API Key source for ${source.name || "source"}`}
+                      onChange={(next) => {
+                        const nextMode = next as SecretMode;
+                        if (nextMode === mode) return;
                         updateSecret(
                           index,
                           source,
-                          secretStoredValue(
-                            mode,
-                            (event.currentTarget as HTMLInputElement).value,
-                          ),
-                        )}
+                          secretStoredValue(nextMode, ""),
+                        );
+                      }}
                     />
+                    {#if mode === "env"}
+                      <FilterCommandPicker
+                        value={secretDisplayValue(secretRef)}
+                        options={envOptions}
+                        allowCustom={true}
+                        fullWidth={true}
+                        label="Environment variable"
+                        placeholder="Search project .env keys..."
+                        emptyLabel="No matching .env keys. Type a custom name."
+                        ariaLabel={`API Key for ${source.name || "source"}`}
+                        onChange={(next) =>
+                          updateSecret(
+                            index,
+                            source,
+                            secretStoredValue(mode, next),
+                          )}
+                      />
+                    {:else}
+                      <Input
+                        type="password"
+                        autocomplete="off"
+                        spellcheck={false}
+                        aria-label={`API Key for ${source.name || "source"}`}
+                        placeholder="Paste API key"
+                        value={secretDisplayValue(secretRef)}
+                        oninput={(event) =>
+                          updateSecret(
+                            index,
+                            source,
+                            secretStoredValue(
+                              mode,
+                              (event.currentTarget as HTMLInputElement).value,
+                            ),
+                          )}
+                      />
+                    {/if}
                   {/if}
                 </div>
               </label>

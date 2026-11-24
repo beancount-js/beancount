@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { createApplicationServices } from "./application-services";
+import {
+  editableIngestionConfig,
+  validateEditableIngestionConfig,
+} from "../../src/domain/ingestion/source-form";
 import { createInMemorySource } from "./in-memory-source";
 import type { IngestionRun } from "@beancount-js/beangulp";
 function client() {
@@ -13,6 +18,55 @@ function client() {
   return { source, json };
 }
 describe("catalog application services", () => {
+  it("stores reference choices and rejects credentials outside the host scope", async () => {
+    const source = createInMemorySource();
+    const path = "/api/projects/example/ingestion";
+    const bank = "scoped-bank";
+    const provider = "scoped-provider";
+    const brandfetch = "scoped-brand";
+    let options = [bank, provider, brandfetch].map((value) => ({
+      value,
+      label: value,
+    }));
+    const { request } = createApplicationServices(
+      source.loadProject,
+      source.saveFile,
+      {
+        initialReferences: { bank, provider, brandfetch },
+        listCredentials: () => options,
+      },
+    );
+    const current = await (await request(path)).json();
+    expect(current.credentialOptions).toEqual(options);
+    expect(current.sources[0].api.secretRef).toBe(bank);
+    const draft = editableIngestionConfig(current);
+    expect(validateEditableIngestionConfig(draft, options)).toEqual([]);
+    draft.sources[0].api!.secretRef = "env:OTHER_PLUGIN_TOKEN";
+    draft.brandfetch!.clientId = "foreign-client-id";
+    expect(
+      validateEditableIngestionConfig(draft, options).map(({ path }) => path),
+    ).toEqual(["sources.0.api.secretRef", "brandfetch.clientId"]);
+    expect(
+      (await request(path, { method: "PUT", body: JSON.stringify(draft) }))
+        .status,
+    ).toBe(400);
+    expect((await (await request(path)).json()).sources[0].api.secretRef).toBe(
+      bank,
+    );
+    options = options.filter(({ value }) => value !== bank);
+    expect(
+      (await (await request(path)).json()).sources[0].credentialAvailable,
+    ).toBe(false);
+    expect(
+      (
+        await request(path + "/sync", {
+          method: "POST",
+          body: JSON.stringify({ sourceId: "bank" }),
+        })
+      ).status,
+    ).toBe(400);
+  });
+
   it("accepts a ready import once, with revision protection and a balanced ledger write", async () => {
     const { source, json } = client();
     const project = await source.loadProject(

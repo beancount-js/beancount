@@ -25,6 +25,8 @@
     duplicateIngestionSource,
     editableIngestionConfig,
     newIngestionSource,
+    managedCredentialIssues,
+    withSourceSecretRef,
     parseEditableIngestionYaml,
     serializeEditableIngestionYaml,
     sourceFromSample,
@@ -75,8 +77,9 @@
   /** Open section ids keyed by source index. Missing key = fully expanded. */
   let openBySourceIndex = $state<Record<number, string[]>>({});
 
+  const credentialOptions = $derived(loadedConfig?.credentialOptions);
   const validationIssues = $derived(
-    config ? validateEditableIngestionConfig(config) : [],
+    config ? validateEditableIngestionConfig(config, credentialOptions) : [],
   );
   const sectionsCollapsedAll = $derived(
     config
@@ -245,7 +248,9 @@
   function connectSampleDirect(sample: IngestionSample) {
     if (!config) return;
     const source = sourceFromSample(sample.template, config.sources);
-    appendConnectedSource(source);
+    appendConnectedSource(
+      credentialOptions ? withSourceSecretRef(source, "") : source,
+    );
   }
 
   function appendConnectedSource(source: EditableIngestionSource) {
@@ -308,6 +313,14 @@
   function applyYaml(options?: { schedule?: boolean }) {
     try {
       const next = parseEditableIngestionYaml(yamlText);
+      if (
+        credentialOptions &&
+        managedCredentialIssues(next, credentialOptions).length
+      ) {
+        throw new Error(
+          "Choose credentials from the Lapis secret store before applying YAML.",
+        );
+      }
       config = next;
       expandAllSections(next.sources);
       yamlError = "";
@@ -437,7 +450,7 @@
       saveTimer = null;
     }
     if (mode === "yaml" && !applyYaml({ schedule: false })) return;
-    const issues = validateEditableIngestionConfig(config);
+    const issues = validateEditableIngestionConfig(config, credentialOptions);
     if (issues.length) {
       const invalidIndex = firstInvalidSource(issues);
       if (invalidIndex !== undefined) {
@@ -555,6 +568,7 @@
                 samples={ingestionSamples}
                 envKeys={$snapshot?.envKeys ?? []}
                 {connectionStatuses}
+                {credentialOptions}
                 {saving}
                 onChange={(index, next) => updateSource(index, next)}
                 onConnectSample={connectSampleDirect}
@@ -655,6 +669,7 @@
                     loadedConfig?.accounts ??
                     []}
                   issues={issuesForSource(index)}
+                  {credentialOptions}
                   credentialAvailable={serverSource?.credentialAvailable}
                   merchantCredentialAvailable={serverSource?.merchantCredentialAvailable}
                   envKeys={$snapshot?.envKeys ?? []}

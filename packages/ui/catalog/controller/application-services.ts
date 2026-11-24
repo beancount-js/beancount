@@ -15,9 +15,17 @@ import type {
   MerchantReviewCluster,
   IngestionReviewLedgerSnapshot,
 } from "@beancount-js/server";
-import type { IngestionConfigResponse } from "../../src/domain/ingestion/types";
+import type {
+  IngestionConfigResponse,
+  IngestionCredentialOption,
+} from "../../src/domain/ingestion/types";
+import { sourceSecretRef } from "../../src/domain/ingestion/connectors";
 import type { ReconciliationReviewResponse } from "../../src/domain/lib/reconciliation-review-response";
-import { exampleIngestionConfig } from "../../src/domain/ingestion/source-form";
+import {
+  exampleIngestionConfig,
+  managedCredentialIssues,
+  withSourceSecretRef,
+} from "../../src/domain/ingestion/source-form";
 import { NOW } from "../fixtures/project";
 import exampleBankLogoUrl from "../assets/example-bank-logo.svg?url";
 import fixtureProviderLogoUrl from "../assets/fixture-provider-logo.svg?url";
@@ -45,12 +53,18 @@ function summary(
     excluded: count("excluded"),
   };
 }
+type FixtureCredentials = {
+  initialReferences: { bank: string; provider: string; brandfetch: string };
+  listCredentials(projectId: string): IngestionCredentialOption[];
+};
+
 export function createApplicationServices(
   read: (
     id: string,
     signal?: AbortSignal,
   ) => ProjectSnapshot | Promise<ProjectSnapshot>,
   save: SaveFile,
+  credentials?: FixtureCredentials,
 ) {
   const states = new Map<string, ReturnType<typeof seed>>();
   function seed() {
@@ -94,6 +108,13 @@ export function createApplicationServices(
       credentialAvailable: true,
       rules: [],
     });
+    if (credentials) {
+      const { bank, provider, brandfetch } = credentials.initialReferences;
+      config.sources = config.sources.map((source) =>
+        withSourceSecretRef(source, source.id === "bank" ? bank : provider),
+      );
+      config.brandfetch = { enabled: false, clientId: brandfetch };
+    }
     const proposals: ImportProposal[] = [
       {
         id: "proposal-coffee",
@@ -569,7 +590,18 @@ export function createApplicationServices(
           { status: 404 },
         );
       if (!path.length) {
-        if (method === "PUT")
+        const credentialOptions = credentials?.listCredentials(id);
+        if (method === "PUT") {
+          if (
+            credentialOptions &&
+            (!Array.isArray(body.sources) ||
+              managedCredentialIssues(body, credentialOptions).length > 0)
+          ) {
+            return Response.json(
+              { error: "Choose an available Lapis secret." },
+              { status: 400 },
+            );
+          }
           data.config = {
             ...body,
             accounts: data.config.accounts,
@@ -581,15 +613,49 @@ export function createApplicationServices(
               }),
             ),
           };
-        return Response.json(data.config);
+        }
+        if (!credentialOptions) return Response.json(data.config);
+        const available = new Set(credentialOptions.map(({ value }) => value));
+        const brandReference = data.config.brandfetch?.clientId;
+        return Response.json({
+          ...data.config,
+          credentialOptions,
+          brandCredentialAvailable: available.has(brandReference ?? ""),
+          sources: data.config.sources.map((source) => ({
+            ...source,
+            credentialAvailable: available.has(sourceSecretRef(source) ?? ""),
+            merchantCredentialAvailable: available.has(
+              brandReference ??
+                source.merchantEnrichment?.brandfetch?.clientId ??
+                "",
+            ),
+          })),
+        });
       }
       if (path[0] === "review-ledger") return Response.json(reviewLedger(id));
       if (path[0] === "sync") {
         if (method === "POST") {
+          const sourceId = body.sourceId || "bank";
+          if (credentials) {
+            const connection = data.config.sources.find(
+              ({ id }) => id === sourceId,
+            );
+            const reference = connection && sourceSecretRef(connection);
+            if (
+              !credentials
+                .listCredentials(id)
+                .some(({ value }) => value === reference)
+            ) {
+              return Response.json(
+                { error: "Choose an available Lapis secret before syncing." },
+                { status: 400 },
+              );
+            }
+          }
           const job: IngestionSyncJob = {
             id: `sync-${++data.sequence}`,
             projectId: id,
-            sourceId: body.sourceId || "bank",
+            sourceId,
             kind: body.mode ?? "sync",
             status: "running",
             startedAt: NOW,

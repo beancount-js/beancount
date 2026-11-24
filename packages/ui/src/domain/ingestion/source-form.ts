@@ -3,6 +3,7 @@ import { isValidAccount } from "@beancount-js/beancount";
 import type {
   BrandfetchEnrichmentConfig,
   IngestionConfigResponse,
+  IngestionCredentialOption,
   IngestionReconciliationConfig,
   IngestionSource,
 } from "./types";
@@ -321,6 +322,7 @@ function validateUrlField(
 function sourceIssues(
   source: EditableIngestionSource,
   sourceIndex: number,
+  managedCredentials: boolean,
 ): FormValidationIssue[] {
   const field = (id: string, message: string): FormValidationIssue => ({
     fieldId: id,
@@ -444,11 +446,11 @@ function sourceIssues(
 
   const secretRef = sourceSecretRef(source);
   const secretFieldId = connector ? "config.secretRef" : "api.secretRef";
-  if (!isSecretConfigured(secretRef)) {
+  if (!managedCredentials && !isSecretConfigured(secretRef)) {
     issues.push(
       field(secretFieldId, "Enter an API key or environment variable name."),
     );
-  } else if (!isEnvSecretNameValid(secretRef!)) {
+  } else if (!managedCredentials && !isEnvSecretNameValid(secretRef!)) {
     issues.push(
       field(
         secretFieldId,
@@ -502,6 +504,7 @@ function sourceIssues(
 
 function brandfetchIssues(
   brandfetch: BrandfetchEnrichmentConfig | undefined,
+  managedCredentials: boolean,
 ): FormValidationIssue[] {
   if (!brandfetch) return [];
   const field = (id: string, message: string): FormValidationIssue => ({
@@ -517,10 +520,12 @@ function brandfetchIssues(
       issues.push(
         field(
           "brandfetch.clientId",
-          "Enter a Brandfetch Logo API client ID or environment variable name.",
+          managedCredentials
+            ? "Choose an available Lapis secret."
+            : "Enter a Brandfetch Logo API client ID or environment variable name.",
         ),
       );
-    } else if (!isEnvSecretNameValid(clientId!)) {
+    } else if (!managedCredentials && !isEnvSecretNameValid(clientId!)) {
       issues.push(
         field(
           "brandfetch.clientId",
@@ -574,12 +579,71 @@ function reconciliationIssues(
   return issues;
 }
 
+export function withSourceSecretRef(
+  source: EditableIngestionSource,
+  secretRef: string,
+): EditableIngestionSource {
+  if (isConnectorSource(source)) {
+    return {
+      ...source,
+      config: { ...(source.config as Record<string, unknown>), secretRef },
+    };
+  }
+  return { ...source, api: { ...source.api, secretRef } };
+}
+
+/** Both active and legacy credential slots in editable settings must stay scoped. */
+export function managedCredentialIssues(
+  config: EditableIngestionConfig,
+  options: IngestionCredentialOption[],
+): FormValidationIssue[] {
+  const allowed = new Set(options.map(({ value }) => value));
+  const issues: FormValidationIssue[] = [];
+  function check(value: unknown, fieldId: string, path = fieldId) {
+    if (
+      value === undefined ||
+      value === "" ||
+      (typeof value === "string" && allowed.has(value))
+    )
+      return;
+    issues.push({
+      fieldId,
+      path,
+      message: "Choose an available Lapis secret.",
+      severity: "error",
+    });
+  }
+  for (const [index, source] of config.sources.entries()) {
+    const prefix = `sources.${index}`;
+    check(source.api?.secretRef, "api.secretRef", `${prefix}.api.secretRef`);
+    check(
+      (source.config as { secretRef?: unknown } | undefined)?.secretRef,
+      "config.secretRef",
+      `${prefix}.config.secretRef`,
+    );
+    check(
+      source.merchantEnrichment?.brandfetch?.clientId,
+      "merchantEnrichment.brandfetch.clientId",
+      `${prefix}.merchantEnrichment.brandfetch.clientId`,
+    );
+  }
+  check(config.brandfetch?.clientId, "brandfetch.clientId");
+  return issues;
+}
+
 export function validateEditableIngestionConfig(
   config: EditableIngestionConfig,
+  credentialOptions?: IngestionCredentialOption[],
 ): FormValidationIssue[] {
+  const managed = credentialOptions !== undefined;
   const issues = [
-    ...config.sources.flatMap(sourceIssues),
-    ...brandfetchIssues(config.brandfetch),
+    ...config.sources.flatMap((source, index) =>
+      sourceIssues(source, index, managed),
+    ),
+    ...brandfetchIssues(config.brandfetch, managed),
+    ...(credentialOptions
+      ? managedCredentialIssues(config, credentialOptions)
+      : []),
     ...reconciliationIssues(config.reconciliation),
   ];
   const seen = new Set<string>();

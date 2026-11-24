@@ -42,12 +42,14 @@
   const formContext = $derived({
     accounts: loadedConfig?.accounts ?? [],
     envKeys: $snapshot?.envKeys ?? [],
+    credentialOptions: loadedConfig?.credentialOptions,
   } satisfies SourceFormContext);
   const brandIssues = $derived(
     config
-      ? validateEditableIngestionConfig(config).filter((issue) =>
-          issue.path?.startsWith("brandfetch"),
-        )
+      ? validateEditableIngestionConfig(
+          config,
+          formContext.credentialOptions,
+        ).filter((issue) => issue.path?.startsWith("brandfetch"))
       : [],
   );
   const issues = $derived(augmentCredentialIssues(brandIssues));
@@ -60,8 +62,9 @@
     ) {
       next.push({
         fieldId: "brandfetch.clientId",
-        message:
-          "Brandfetch Logo API client ID is not available in this environment",
+        message: formContext.credentialOptions
+          ? "Choose an available Lapis secret"
+          : "Brandfetch Logo API client ID is not available in this environment",
         severity: "warning",
       });
     }
@@ -110,7 +113,10 @@
       window.clearTimeout(saveTimer);
       saveTimer = null;
     }
-    const allIssues = validateEditableIngestionConfig(config);
+    const allIssues = validateEditableIngestionConfig(
+      config,
+      formContext.credentialOptions,
+    );
     if (allIssues.length) {
       const hasBrandIssues = allIssues.some((issue) =>
         issue.path?.startsWith("brandfetch"),
