@@ -118,26 +118,29 @@
             ><span>{projectName}</span></Button
           >
         {:else}
-          <AppShell.Sidebar.Header
-            ><div class="beancount-project-banner" data-project-banner>
-              {#if !embedded}
-                <div class="beancount-project-banner__mark" aria-hidden="true">
-                  B
+          {#if !embedded || onOpenSettings}<AppShell.Sidebar.Header
+              ><div class="beancount-project-banner" data-project-banner>
+                {#if !embedded}
+                  <div
+                    class="beancount-project-banner__mark"
+                    aria-hidden="true"
+                  >
+                    B
+                  </div>
+                {/if}
+                <div class="beancount-project-banner__identity">
+                  {#if !embedded}<p>Beancount Studio</p>{/if}
+                  <span data-project-name>{projectName}</span>
                 </div>
-              {/if}
-              <div class="beancount-project-banner__identity">
-                {#if !embedded}<p>Beancount Studio</p>{/if}
-                <span data-project-name>{projectName}</span>
-              </div>
-              {#if onOpenSettings}<Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Project settings"
-                  title="Ledger settings"
-                  onclick={onOpenSettings}><Settings /></Button
-                >{/if}
-            </div></AppShell.Sidebar.Header
-          >
+                {#if onOpenSettings}<Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Project settings"
+                    title="Ledger settings"
+                    onclick={onOpenSettings}><Settings /></Button
+                  >{/if}
+              </div></AppShell.Sidebar.Header
+            >{/if}
           <AppShell.Sidebar.Body scrollable={false}
             >{@render navigation?.()}</AppShell.Sidebar.Body
           >

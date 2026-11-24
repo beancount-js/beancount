@@ -188,7 +188,6 @@
       title={routeTitle(controller.state.route)}
       projectName={controller.state.snapshot?.project.name ??
         "Beancount Studio"}
-      onOpenSettings={() => controller.actions.openSettings()}
       canNavigateBack={controller.state.canNavigateBack}
       canNavigateForward={controller.state.canNavigateForward}
       onBack={controller.actions.back}

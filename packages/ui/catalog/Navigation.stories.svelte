@@ -335,11 +335,28 @@
     await canvas.findByRole("heading", { name: "Financial dashboard" });
     await userEvent.click(canvas.getByRole("button", { name: "Journal" }));
     await canvas.findByRole("radio", { name: "Transactions" });
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Project settings" }),
+    const settingsButton = canvas.getByRole("button", {
+      name: "Project settings",
+    });
+    const modes = canvas.getByRole("group", { name: "Sidebar modes" });
+    expect(within(modes).getAllByRole("radio")).toHaveLength(3);
+    expect(modes.nextElementSibling).toBe(settingsButton);
+    expect(settingsButton.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      modes.getBoundingClientRect().right,
     );
+    await userEvent.click(settingsButton);
     const settings = within(
       await canvas.findByRole("navigation", { name: "Ledger settings" }),
+    );
+    const back = settings.getByRole("button", {
+      name: "Back to ledger navigation",
+    });
+    const settingsHome = settings.getByRole("button", {
+      name: "Project settings",
+    });
+    expect(back.nextElementSibling).toBe(settingsHome);
+    expect(settingsHome.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      back.getBoundingClientRect().right,
     );
     await expect(
       settings.getByRole("button", { name: "Accounts" }),
@@ -437,9 +454,11 @@
     );
     await userEvent.click(settings.getByRole("button", { name: "History" }));
     await canvas.findByRole("region", { name: "Import History" });
-    await userEvent.click(
-      settings.getByRole("button", { name: "Back to ledger navigation" }),
-    );
+    await userEvent.click(settingsHome);
+    await expect(
+      settings.getByRole("button", { name: "Accounts" }),
+    ).toHaveAttribute("aria-current", "page");
+    await userEvent.click(back);
     await expect(
       await canvas.findByRole("region", { name: "Journal" }),
     ).toBeVisible();

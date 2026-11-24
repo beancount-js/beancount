@@ -47,6 +47,8 @@ themes, and the production build without requiring screenshot baselines. Ingesti
 MUST exercise the Sources toolbar, merchant page size, and rule action menu.
 The fixture service can validate host-managed configuration against a scoped
 list of credential references and exercise the fixed key mask and write-only rotation in an embedded preview.
+Navigation checks verify that Settings follows the mode controls or Back, opens
+Accounts, and preserves the return destination.
 
 ### Acceptance details
 

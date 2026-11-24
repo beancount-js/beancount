@@ -24,7 +24,7 @@
     X,
   } from "@lucide/svelte";
   import { Query } from "@beancount-js/beancount";
-  import { untrack } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import { FilterCommandPicker, FormField } from "../forms";
   import { accountPickerOption } from "../forms/account-avatar";
   import type { BeancountController, WorkspaceView } from "../../controller";
@@ -53,10 +53,12 @@
   let {
     controller,
     onNavigate,
+    settingsAction,
     label = "Ledger",
   }: {
     controller: BeancountController;
     onNavigate: () => void;
+    settingsAction: Snippet;
     label?: string;
   } = $props();
   const { ledgerSource } = untrack(() => controller.presentation);
@@ -252,17 +254,20 @@
       class="flex min-h-0 flex-1 flex-col gap-3"
       data-ledger-settings-sidebar
     >
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        class="h-8 w-full justify-start gap-2 px-2 text-left text-muted-foreground hover:bg-background hover:text-sidebar-foreground"
-        aria-label="Back to ledger navigation"
-        onclick={closeLedgerSettings}
-      >
-        <ArrowLeft data-icon="inline-start" />
-        <span class="text-xs font-medium">Back</span>
-      </Button>
+      <div class="flex items-center gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          class="h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-left text-muted-foreground hover:bg-background hover:text-sidebar-foreground"
+          aria-label="Back to ledger navigation"
+          onclick={closeLedgerSettings}
+        >
+          <ArrowLeft data-icon="inline-start" />
+          <span class="text-xs font-medium">Back</span>
+        </Button>
+        {@render settingsAction()}
+      </div>
 
       <div class="flex min-h-0 flex-1 flex-col gap-1">
         <Button

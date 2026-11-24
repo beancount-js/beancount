@@ -5,14 +5,16 @@
 **Requirement.** The active UI MUST compose the Design Core shell with project,
 ledger, route, query-history, sidebar, and navigation state owned by each
 controller instance. An embedded sidebar MUST inherit the host surface and
-show the ledger name without Studio branding at every supported width.
+begin with navigation controls at every supported width. The Settings icon MUST
+sit to the right of the three navigation modes and move beside Back in settings.
+The gear opens Accounts from either row and Back restores the prior ledger view.
 
 ### Acceptance details
 
 - Navigation covers all active product surfaces.
 - Keyboard, pointer, and mobile navigation remain usable.
 - Multiple controller instances do not share mutable project state.
-- Embedded hosts can mount the full Studio shell and render a companion ledger sidebar with a compact, muted title bound to the same controller.
+- Embedded hosts can mount the full Studio shell and render a companion sidebar bound to the same controller.
 
 ## BC-APP-002 — Edit ledger source without losing document context
 
