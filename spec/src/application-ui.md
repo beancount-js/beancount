@@ -58,10 +58,11 @@ account identity rendered consistently across forms, tables, and editors.
 Host-managed credentials MUST show connection status in connection cards,
 advanced forms, and Brandfetch settings. Hosts that accept credential writes
 MUST present the stored state as fixed dots in a full-width input-style field with a
-trailing text-only key action. The action replaces the mask with a blank password
+trailing key action with a pencil-in-a-square icon. The action replaces the mask with a blank password
 input beside a button group with visible separators between Show or Hide, Save,
-and Cancel. The buttons MUST fill the field height and reach its trailing edge,
-with square corners where the first button meets the input. Show reveals only
+and Cancel. The trailing action and editing buttons MUST share the same styling,
+fill the field height, and reach its trailing edge, with square corners where
+the first button meets the field content. Show reveals only
 the draft and each new edit starts masked.
 
 ### Acceptance details

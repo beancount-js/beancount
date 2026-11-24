@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, tick } from "svelte";
-  import { Eye, EyeOff, Save, X } from "@lucide/svelte";
+  import { Eye, EyeOff, Save, SquarePen, X } from "@lucide/svelte";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import * as ButtonGroup from "@lapismd/design-core/shadcn/button-group";
   import * as InputGroup from "@lapismd/design-core/shadcn/input-group";
@@ -118,7 +118,7 @@
       />
       <InputGroup.Addon
         align="inline-end"
-        class="key-edit-actions ml-auto shrink-0"
+        class="key-field-actions ml-auto shrink-0"
       >
         <ButtonGroup.Root aria-label="Key edit actions">
           <Button
@@ -171,16 +171,20 @@
         {/if}
       </span>
       {#if storage && storeCredential && target}
-        <InputGroup.Addon align="inline-end" class="ml-auto shrink-0">
+        <InputGroup.Addon
+          align="inline-end"
+          class="key-field-actions ml-auto shrink-0"
+        >
           <Button
             bind:ref={editButton}
             type="button"
-            variant="ghost"
+            variant="secondary"
             size="sm"
             aria-label={`${action} (${ariaLabel})`}
             {disabled}
             onclick={startEditing}
           >
+            <SquarePen data-icon="inline-start" aria-hidden="true" />
             {action}
           </Button>
         </InputGroup.Addon>
@@ -198,27 +202,25 @@
 </div>
 
 <style>
-  .managed-secret-field :global(.key-edit-actions) {
+  .managed-secret-field :global(.key-field-actions) {
     align-self: stretch;
+    align-items: stretch;
+    margin-inline-end: 0;
     padding: 0;
   }
 
-  .managed-secret-field
-    :global(.key-edit-actions > [data-slot="button-group"]) {
-    align-self: stretch;
-  }
-
-  .managed-secret-field :global(.key-edit-actions button) {
+  .managed-secret-field :global(.key-field-actions button) {
     height: auto;
     border: 0;
   }
 
-  .managed-secret-field :global(.key-edit-actions button:first-child) {
-    border-radius: 0;
+  .managed-secret-field :global(.key-field-actions button:first-child) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
   }
 
   .managed-secret-field
-    :global(.key-edit-actions [data-slot="button-group-separator"]) {
+    :global(.key-field-actions [data-slot="button-group-separator"]) {
     margin-block: 0;
   }
 </style>
