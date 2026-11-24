@@ -27,6 +27,7 @@ type SaveFile = (
   path: string,
   contents: string,
   expectedRevision?: string,
+  signal?: AbortSignal,
 ) => Promise<ProjectSnapshot>;
 function summary(
   proposals: readonly ImportProposal[],
@@ -45,7 +46,10 @@ function summary(
   };
 }
 export function createApplicationServices(
-  read: (id: string) => ProjectSnapshot,
+  read: (
+    id: string,
+    signal?: AbortSignal,
+  ) => ProjectSnapshot | Promise<ProjectSnapshot>,
   save: SaveFile,
 ) {
   const states = new Map<string, ReturnType<typeof seed>>();
@@ -388,7 +392,6 @@ export function createApplicationServices(
     };
   }
   function state(id: string) {
-    read(id);
     let value = states.get(id);
     if (!value) {
       value = seed();
@@ -453,6 +456,8 @@ export function createApplicationServices(
       const url = new URL(input, "http://fixture.invalid");
       const parts = url.pathname.split("/").map(decodeURIComponent);
       const id = parts[3]!;
+      const project = await read(id, init.signal ?? undefined);
+      init.signal?.throwIfAborted();
       const data = state(id);
       const kind = parts[4];
       const path = parts.slice(5);
@@ -659,7 +664,7 @@ export function createApplicationServices(
             createdProfiles: 0,
             patchedTransactions: 0,
             skipped: 0,
-            snapshot: read(id),
+            snapshot: project,
           });
         if (!path[1]) {
           if (method === "POST") {
@@ -769,7 +774,6 @@ export function createApplicationServices(
               { error: "Only categorised ready proposals can be accepted" },
               { status: 400 },
             );
-          const project = read(id);
           const destination =
             data.config.sources.find((source) => source.id === run.sourceId)
               ?.destinationPath ?? project.project.entryFile;
@@ -786,6 +790,7 @@ export function createApplicationServices(
             destination,
             contents,
             body.expectedRevision,
+            init.signal ?? undefined,
           );
           const ledgerRevision = snapshot.revisions.find(
             (rev) => rev.path === destination,

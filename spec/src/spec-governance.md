@@ -31,7 +31,7 @@ an owning canonical specification chapter in the same change.
 ### Acceptance details
 
 - Product paths map to their owning chapters, including the Studio shell, sidebar, editor command, and chart tooltip contracts used by embedding hosts.
-- Package graph, archive build, public entry point, and inventory changes update architecture and governance requirements, including changes to the host-facing Studio shell contract.
+- Package graph, archive build, public entry point, and inventory changes update architecture and governance requirements, including changes to the host-facing Studio shell and private catalog fixture entry points.
 - Tests, fixtures, generated output, dependencies, and MDX mirrors are excluded.
 - Repository guidance requires requirement search, the spec-validator skill, and focused gates.
 

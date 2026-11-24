@@ -15,7 +15,7 @@ ledger sidebar that inherits the host surface. The matching `embedded.css` entry
 Studio utilities to the application, sidebar, and overlays.
 The UI archive includes its source and the declaration dependencies required
 to type-check the public interfaces in an independent consumer.
-Packed domain dependencies resolve without private source aliases.
+Packed domain dependencies resolve without private source aliases. The private UI archive also provides a catalog fixture entry for host previews that exercise Studio's deterministic application services against their own disposable vault.
 
 ## BC-ARCH-001 — Separate presentation, host, and domain ownership
 

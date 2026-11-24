@@ -4,7 +4,7 @@
 
 **Requirement.** `packages/ui` MUST own the sole active Storybook catalog and
 MUST use disposable in-memory projects and deterministic services for
-application stories.
+application stories. Archive-backed previews may reuse the same synthetic Bank Sync service with an isolated vault and revision-checked writes.
 
 ### Acceptance details
 
