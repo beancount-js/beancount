@@ -640,8 +640,8 @@
                 <Button
                   {...props}
                   type="button"
-                  size="sm"
-                  variant="outline"
+                  size="icon"
+                  variant="ghost"
                   aria-label={header.syncAllBusy
                     ? "Syncing all connections"
                     : "Sync all connections"}
@@ -651,14 +651,13 @@
                   }}
                 >
                   <RefreshCw
-                    data-icon="inline-start"
+                    aria-hidden="true"
                     class={header.syncAllBusy ? "animate-spin" : ""}
                   />
-                  {header.syncAllBusy ? "Syncing…" : "Sync all"}
                 </Button>
               {/snippet}
             </Tooltip.Trigger>
-            <Tooltip.Content>
+            <Tooltip.Content data-beancount-portal>
               {header.syncAllBusy
                 ? "Syncing configured connections…"
                 : header.canSyncAll

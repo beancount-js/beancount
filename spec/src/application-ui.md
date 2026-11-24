@@ -34,7 +34,9 @@ place its icon-only Save action in the page toolbar.
 **Requirement.** Journal, account, query, transaction, and report views MUST
 render their accounting data with usable sorting, filtering, pagination,
 selection, and responsive containment. Account chart and Area Map tooltips
-MUST have an opaque surface using the active theme.
+MUST have an opaque surface using the active theme. Manage Merchants MUST
+use the shared Select for page size, and the rule actions menu MUST retain
+compact icon sizing in embedded hosts.
 
 ### Acceptance details
 

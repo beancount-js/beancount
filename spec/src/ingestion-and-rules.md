@@ -16,7 +16,8 @@ or live bank requests in the presentation package.
 
 **Requirement.** Import and synchronization jobs MUST normalize connector data,
 track progress and events, and avoid duplicating previously accepted source
-transactions.
+transactions. The Sources toolbar MUST expose Sync all as a borderless
+icon button with a tooltip and an accessible name.
 
 ### Acceptance details
 

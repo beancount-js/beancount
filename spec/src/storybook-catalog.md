@@ -43,7 +43,8 @@ in the same order.
 
 **Requirement.** Catalog validation MUST cover public story documentation,
 component inventory, interactions, accessibility, responsive containment,
-themes, and the production build without requiring screenshot baselines.
+themes, and the production build without requiring screenshot baselines. Ingestion stories
+MUST exercise the Sources toolbar, merchant page size, and rule action menu.
 
 ### Acceptance details
 

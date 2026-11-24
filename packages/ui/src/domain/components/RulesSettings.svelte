@@ -504,7 +504,7 @@
                     </Button>
                   {/snippet}
                 </DropdownMenu.Trigger>
-                <DropdownMenu.Content align="end">
+                <DropdownMenu.Content align="end" data-beancount-portal>
                   <DropdownMenu.Item onSelect={() => openEdit(rule)}>
                     <Pencil class="size-3.5" aria-hidden="true" />
                     Edit
