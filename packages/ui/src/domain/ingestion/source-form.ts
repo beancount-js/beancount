@@ -521,7 +521,7 @@ function brandfetchIssues(
         field(
           "brandfetch.clientId",
           managedCredentials
-            ? "Choose an available Lapis secret."
+            ? "Set the key for this connection in Lapis."
             : "Enter a Brandfetch Logo API client ID or environment variable name.",
         ),
       );
@@ -609,7 +609,7 @@ export function managedCredentialIssues(
     issues.push({
       fieldId,
       path,
-      message: "Choose an available Lapis secret.",
+      message: "Set the key for this connection in Lapis.",
       severity: "error",
     });
   }

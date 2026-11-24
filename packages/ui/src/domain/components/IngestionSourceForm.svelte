@@ -74,6 +74,8 @@
     credentialAvailable,
     merchantCredentialAvailable,
     credentialOptions,
+    credentialStorage,
+    storeCredential,
     envKeys = [],
     projectId,
     openSections = [...sourceFormSections],
@@ -89,6 +91,8 @@
     credentialAvailable?: boolean;
     merchantCredentialAvailable?: boolean;
     credentialOptions?: SourceFormContext["credentialOptions"];
+    credentialStorage?: SourceFormContext["credentialStorage"];
+    storeCredential?: SourceFormContext["storeCredential"];
     envKeys?: string[];
     projectId?: string;
     openSections?: string[];
@@ -131,6 +135,9 @@
     projectId,
     envKeys,
     credentialOptions,
+    credentialStorage,
+    storeCredential,
+    credentialTarget: { sourceId: source.id },
     credentialAvailable,
     merchantCredentialAvailable,
   } satisfies SourceFormContext);
@@ -172,7 +179,7 @@
       next.push({
         fieldId: "api.secretRef",
         message: credentialOptions
-          ? "Choose an available Lapis secret"
+          ? "Set a key for this source in Lapis"
           : "Credential is not available in this environment",
         severity: "warning",
       });

@@ -67,6 +67,54 @@ describe("catalog application services", () => {
     ).toBe(400);
   });
 
+  it("updates a fixed source key without returning its value or letting another source use its reference", async () => {
+    const source = createInMemorySource();
+    const path = "/api/projects/example/ingestion";
+    const bank = "scoped-bank";
+    const provider = "scoped-provider";
+    const brandfetch = "scoped-brand";
+    const values = new Map([
+      [bank, "old-test-value"],
+      [provider, "provider-test-value"],
+      [brandfetch, "brand-test-value"],
+    ]);
+    const { request } = createApplicationServices(
+      source.loadProject,
+      source.saveFile,
+      {
+        initialReferences: { bank, provider, brandfetch },
+        listCredentials: () =>
+          [...values.keys()].map((value) => ({ value, label: "Stored key" })),
+        referenceFor: (target) =>
+          "sourceId" in target ? `scoped-${target.sourceId}` : brandfetch,
+        storeCredential: (_, target, secret) => {
+          const value =
+            "sourceId" in target ? `scoped-${target.sourceId}` : brandfetch;
+          values.set(value, secret);
+          return { value, label: "Stored key" };
+        },
+      },
+    );
+    const send = (suffix: string, method: string, body: unknown) =>
+      request(path + suffix, { method, body: JSON.stringify(body) });
+    const secret = "new-test-value";
+    const result = await send("/credentials", "POST", {
+      target: { sourceId: "bank" },
+      secret,
+    });
+    expect(result.status).toBe(201);
+    expect(await result.json()).toEqual({ value: bank, label: "Stored key" });
+    expect(values.get(bank)).toBe(secret);
+    expect(values.get(provider)).toBe("provider-test-value");
+    expect(values.size).toBe(3);
+    const config = await (await request(path)).json();
+    expect(JSON.stringify(config)).not.toContain(secret);
+    expect(config.sources[0].api.secretRef).toBe(bank);
+    const draft = editableIngestionConfig(config);
+    draft.sources[0].api!.secretRef = provider;
+    expect((await send("", "PUT", draft)).status).toBe(400);
+  });
+
   it("accepts a ready import once, with revision protection and a balanced ledger write", async () => {
     const { source, json } = client();
     const project = await source.loadProject(

@@ -18,6 +18,7 @@ import type {
 import type {
   IngestionConfigResponse,
   IngestionCredentialOption,
+  IngestionCredentialTarget,
 } from "../../src/domain/ingestion/types";
 import { sourceSecretRef } from "../../src/domain/ingestion/connectors";
 import type { ReconciliationReviewResponse } from "../../src/domain/lib/reconciliation-review-response";
@@ -56,6 +57,12 @@ function summary(
 type FixtureCredentials = {
   initialReferences: { bank: string; provider: string; brandfetch: string };
   listCredentials(projectId: string): IngestionCredentialOption[];
+  referenceFor?(target: IngestionCredentialTarget): string;
+  storeCredential?(
+    projectId: string,
+    target: IngestionCredentialTarget,
+    secret: string,
+  ): IngestionCredentialOption;
 };
 
 export function createApplicationServices(
@@ -589,16 +596,66 @@ export function createApplicationServices(
           { error: "Unsupported fixture service" },
           { status: 404 },
         );
+      if (
+        path.length === 1 &&
+        path[0] === "credentials" &&
+        method === "POST" &&
+        credentials?.storeCredential
+      ) {
+        const { target, secret } = body ?? {};
+        const credentialTarget: IngestionCredentialTarget | undefined =
+          target?.brandfetch === true
+            ? { brandfetch: true }
+            : typeof target?.sourceId === "string" &&
+                /^[a-zA-Z0-9_-]+$/.test(target.sourceId)
+              ? { sourceId: target.sourceId }
+              : undefined;
+        if (!credentialTarget || typeof secret !== "string" || !secret.trim()) {
+          return Response.json(
+            { error: "Enter a key value for this connection." },
+            { status: 400 },
+          );
+        }
+        try {
+          return Response.json(
+            credentials.storeCredential(id, credentialTarget, secret),
+            { status: 201 },
+          );
+        } catch {
+          return Response.json(
+            { error: "Could not save the secret." },
+            { status: 400 },
+          );
+        }
+      }
       if (!path.length) {
         const credentialOptions = credentials?.listCredentials(id);
         if (method === "PUT") {
+          const refFor = credentials?.referenceFor;
+          const belongsTo = (
+            ref: string | undefined,
+            target: IngestionCredentialTarget,
+          ) => !refFor || !ref || refFor(target) === ref;
           if (
             credentialOptions &&
             (!Array.isArray(body.sources) ||
-              managedCredentialIssues(body, credentialOptions).length > 0)
+              managedCredentialIssues(body, credentialOptions).length > 0 ||
+              !belongsTo(body.brandfetch?.clientId, { brandfetch: true }) ||
+              body.sources.some(
+                (source: IngestionConfigResponse["sources"][number]) =>
+                  !belongsTo(source.api?.secretRef, { sourceId: source.id }) ||
+                  !belongsTo(
+                    (source.config as { secretRef?: string } | undefined)
+                      ?.secretRef,
+                    { sourceId: source.id },
+                  ) ||
+                  !belongsTo(source.merchantEnrichment?.brandfetch?.clientId, {
+                    brandfetch: true,
+                  }),
+              ))
           ) {
             return Response.json(
-              { error: "Choose an available Lapis secret." },
+              { error: "Use the Lapis reference assigned to this connection." },
               { status: 400 },
             );
           }
@@ -620,6 +677,9 @@ export function createApplicationServices(
         return Response.json({
           ...data.config,
           credentialOptions,
+          credentialStorage: credentials?.storeCredential
+            ? "session"
+            : undefined,
           brandCredentialAvailable: available.has(brandReference ?? ""),
           sources: data.config.sources.map((source) => ({
             ...source,
@@ -647,7 +707,7 @@ export function createApplicationServices(
                 .some(({ value }) => value === reference)
             ) {
               return Response.json(
-                { error: "Choose an available Lapis secret before syncing." },
+                { error: "Set the key for this connection before syncing." },
                 { status: 400 },
               );
             }

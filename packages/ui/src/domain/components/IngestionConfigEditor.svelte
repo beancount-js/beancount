@@ -17,7 +17,7 @@
   const ingestionHeaderActions = useIngestionHeaderActions();
   import { useStudioWorkspace } from "../studio/workspace";
   import { useIngestionApi, ingestionPath } from "../ingestion/api";
-  const { ingestionJson } = useIngestionApi();
+  const { ingestionJson, storeCredential } = useIngestionApi();
   import { ingestionSamples, type IngestionSample } from "../ingestion/samples";
   import { isGroupedSource, sourceSecretRef } from "../ingestion/connectors";
   import { isSecretConfigured } from "../ingestion/secret-ref";
@@ -39,7 +39,10 @@
   const { latestIngestionSyncJob } = useIngestionSync();
   import { useSyncStatus } from "../studio/sync-status";
   const { beginIngestionSync } = useSyncStatus();
-  import type { IngestionConfigResponse } from "../ingestion/types";
+  import type {
+    IngestionConfigResponse,
+    IngestionCredentialTarget,
+  } from "../ingestion/types";
   import SourcesPageSkeleton from "./skeletons/SourcesPageSkeleton.svelte";
   import IngestionSourceForm, {
     sourceFormSectionIds,
@@ -133,6 +136,32 @@
     ),
   );
 
+  async function storeProjectCredential(
+    target: IngestionCredentialTarget,
+    secret: string,
+    signal: AbortSignal,
+  ) {
+    const projectId = $snapshot?.project.id;
+    if (!projectId || !loadedConfig?.credentialStorage) {
+      throw new Error("Secret storage is unavailable.");
+    }
+    const option = await storeCredential(projectId, target, secret, signal);
+    signal.throwIfAborted();
+    if ($snapshot?.project.id !== projectId || !loadedConfig) {
+      throw new Error("The active project changed.");
+    }
+    loadedConfig = {
+      ...loadedConfig,
+      credentialOptions: [
+        ...(loadedConfig.credentialOptions ?? []).filter(
+          ({ value }) => value !== option.value,
+        ),
+        option,
+      ],
+    };
+    return option;
+  }
+
   async function load() {
     if (!$snapshot || isWeb) return;
     try {
@@ -211,7 +240,11 @@
     config = {
       ...config,
       sources: config.sources.map((source, sourceIndex) =>
-        sourceIndex === index ? next : source,
+        sourceIndex === index
+          ? credentialOptions && source.id !== next.id
+            ? withSourceSecretRef(next, "")
+            : next
+          : source,
       ),
     };
     scheduleSave();
@@ -272,7 +305,13 @@
     if (!current) return;
     const source = duplicateIngestionSource(current, config.sources);
     const nextIndex = config.sources.length;
-    config = { ...config, sources: [...config.sources, source] };
+    config = {
+      ...config,
+      sources: [
+        ...config.sources,
+        credentialOptions ? withSourceSecretRef(source, "") : source,
+      ],
+    };
     mode = "form";
     setOpenSectionsFor(
       nextIndex,
@@ -318,7 +357,7 @@
         managedCredentialIssues(next, credentialOptions).length
       ) {
         throw new Error(
-          "Choose credentials from the Lapis secret store before applying YAML.",
+          "Set keys in the connection settings before applying YAML.",
         );
       }
       config = next;
@@ -569,6 +608,8 @@
                 envKeys={$snapshot?.envKeys ?? []}
                 {connectionStatuses}
                 {credentialOptions}
+                credentialStorage={loadedConfig?.credentialStorage}
+                storeCredential={storeProjectCredential}
                 {saving}
                 onChange={(index, next) => updateSource(index, next)}
                 onConnectSample={connectSampleDirect}
@@ -670,6 +711,8 @@
                     []}
                   issues={issuesForSource(index)}
                   {credentialOptions}
+                  credentialStorage={loadedConfig?.credentialStorage}
+                  storeCredential={storeProjectCredential}
                   credentialAvailable={serverSource?.credentialAvailable}
                   merchantCredentialAvailable={serverSource?.merchantCredentialAvailable}
                   envKeys={$snapshot?.envKeys ?? []}

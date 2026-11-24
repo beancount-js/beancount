@@ -63,7 +63,18 @@ export interface IngestionSource {
 
 export type IngestionCredentialOption = { value: string; label: string };
 
+export type IngestionCredentialTarget =
+  | { sourceId: string }
+  | { brandfetch: true };
+
+export type StoreIngestionCredential = (
+  target: IngestionCredentialTarget,
+  secret: string,
+  signal: AbortSignal,
+) => Promise<IngestionCredentialOption>;
+
 export interface IngestionConfigResponse {
+  credentialStorage?: "session" | "persistent";
   /** Present, including when empty, if the host manages all credentials. */
   credentialOptions?: IngestionCredentialOption[];
   version: 1 | 2 | 3;

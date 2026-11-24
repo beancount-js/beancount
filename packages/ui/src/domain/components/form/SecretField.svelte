@@ -22,6 +22,9 @@
   <ManagedSecretField
     {value}
     options={context.credentialOptions}
+    storage={context.credentialStorage}
+    storeCredential={context.storeCredential}
+    target={context.credentialTarget}
     ariaLabel={field.ariaLabel ?? field.label}
     disabled={readonly}
     onChange={update}

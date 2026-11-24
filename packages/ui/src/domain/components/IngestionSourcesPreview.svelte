@@ -2,7 +2,7 @@
   import FilterCommandPicker from "../../components/forms/FilterCommandPicker.svelte";
 
   import ManagedSecretField from "./form/ManagedSecretField.svelte";
-  import type { IngestionCredentialOption } from "../ingestion/types";
+  import type { SourceFormContext } from "../ingestion/source-form-config";
   import { withSourceSecretRef } from "../ingestion/source-form";
 
   import { ArrowRight } from "@lucide/svelte";
@@ -41,6 +41,8 @@
     samples = [],
     envKeys = [],
     credentialOptions,
+    credentialStorage,
+    storeCredential,
     connectionStatuses = {},
     merchantsById = {},
     onChange,
@@ -53,7 +55,9 @@
     sources: EditableIngestionSource[];
     samples?: IngestionSample[];
     envKeys?: string[];
-    credentialOptions?: IngestionCredentialOption[];
+    credentialOptions?: SourceFormContext["credentialOptions"];
+    credentialStorage?: SourceFormContext["credentialStorage"];
+    storeCredential?: SourceFormContext["storeCredential"];
     connectionStatuses?: Record<
       string,
       {
@@ -336,8 +340,7 @@
                   </li>
                   <li>
                     {#if credentialOptions}
-                      Choose the API key from Lapis secrets and update the
-                      connection.
+                      Set or update the key stored for this connection.
                     {:else}
                       Paste your API key below (or switch to Environment and
                       enter a variable name) and connect.
@@ -349,7 +352,7 @@
             </div>
 
             <div class="flex flex-col gap-3">
-              <label class="flex flex-col gap-1.5">
+              <div class="flex flex-col gap-1.5">
                 <span class="text-xs font-medium text-muted-foreground"
                   >API Key</span
                 >
@@ -358,6 +361,9 @@
                     <ManagedSecretField
                       value={secretRef ?? ""}
                       options={credentialOptions}
+                      storage={credentialStorage}
+                      {storeCredential}
+                      target={{ sourceId: source.id }}
                       ariaLabel={`API Key for ${source.name || "source"}`}
                       onChange={(next) => updateSecret(index, source, next)}
                     />
@@ -415,7 +421,7 @@
                     {/if}
                   {/if}
                 </div>
-              </label>
+              </div>
 
               {#if grouped}
                 <label class="flex flex-col gap-1.5">

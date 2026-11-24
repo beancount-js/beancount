@@ -6,7 +6,8 @@
 supported Monzo, Starling, and Lunch Flow sources without placing credentials
 or live bank requests in the presentation package. A host that supplies
 credential choices MUST use those references for source and brand credentials,
-including structured forms and YAML validation.
+including structured forms and YAML validation. If the host supports writing credentials, each
+source and Brandfetch MUST expose a value update for its own stable reference.
 
 ### Acceptance details
 
