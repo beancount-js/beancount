@@ -33,7 +33,7 @@ owning implementation slices land.
 | BC-HOST-002 | Implemented | `packages/app` server adapter/route tests and CLI smoke checks cover repository projects, resources, services, and builds.                                               |
 | BC-HOST-003 | Implemented | Static web build and OPFS browser acceptance cover edit, save, direct storage read, and full reload without server routes.                                               |
 | BC-HOST-004 | Implemented | Baseline, package, app server/static, CLI, and production Storybook build checks cover the active delivery graph.                                                        |
-| BC-CAT-001  | Implemented | UI catalog scripts and stories enforce one catalog with in-memory projects and immutable catalog-owned fixtures. The private archive provides the same deterministic services for host previews. |
+| BC-CAT-001  | Implemented | UI catalog scripts and stories enforce one catalog with in-memory projects and immutable catalog-owned fixtures. The private archive provides the same deterministic services for host previews and awaits their scoped credential operations. |
 | BC-CAT-002  | Implemented | Storybook imports Design Core/Lapis styles, exposes the dynamic brand selector and manager color-mode toggle, and unit-tests requirement-aware TOC labels.               |
 | BC-CAT-003  | Implemented | `packages/ui/catalog/spec`, Storybook ordering, spec-validator mirror validation, and catalog validation enforce one raw Markdown mirror for every `SUMMARY.md` chapter. |
 | BC-CAT-004  | Implemented | UI checks run catalog inventory, unit, Storybook interaction/accessibility, and production build checks without screenshot baselines.                                    |

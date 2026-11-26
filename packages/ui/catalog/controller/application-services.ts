@@ -56,13 +56,15 @@ function summary(
 }
 type FixtureCredentials = {
   initialReferences: { bank: string; provider: string; brandfetch: string };
-  listCredentials(projectId: string): IngestionCredentialOption[];
+  listCredentials(
+    projectId: string,
+  ): IngestionCredentialOption[] | Promise<IngestionCredentialOption[]>;
   referenceFor?(target: IngestionCredentialTarget): string;
   storeCredential?(
     projectId: string,
     target: IngestionCredentialTarget,
     secret: string,
-  ): IngestionCredentialOption;
+  ): IngestionCredentialOption | Promise<IngestionCredentialOption>;
 };
 
 export function createApplicationServices(
@@ -618,7 +620,7 @@ export function createApplicationServices(
         }
         try {
           return Response.json(
-            credentials.storeCredential(id, credentialTarget, secret),
+            await credentials.storeCredential(id, credentialTarget, secret),
             { status: 201 },
           );
         } catch {
@@ -629,7 +631,7 @@ export function createApplicationServices(
         }
       }
       if (!path.length) {
-        const credentialOptions = credentials?.listCredentials(id);
+        const credentialOptions = await credentials?.listCredentials(id);
         if (method === "PUT") {
           const refFor = credentials?.referenceFor;
           const belongsTo = (
@@ -702,9 +704,9 @@ export function createApplicationServices(
             );
             const reference = connection && sourceSecretRef(connection);
             if (
-              !credentials
-                .listCredentials(id)
-                .some(({ value }) => value === reference)
+              !(await credentials.listCredentials(id)).some(
+                ({ value }) => value === reference,
+              )
             ) {
               return Response.json(
                 { error: "Set the key for this connection before syncing." },

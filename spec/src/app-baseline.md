@@ -21,7 +21,7 @@ Hosts can supply credential reference choices and availability through the
 ingestion configuration response and accept write-only credential updates by slot. Managed fields render a
 fixed mask with a pencil-in-a-square update action. The update action and editing
 button group fit flush against the field edges. The UI archive includes the built-in bank marks.
-Packed domain dependencies resolve without private source aliases. The private UI archive also provides a catalog fixture entry for host previews that exercise Studio's deterministic application services against their own disposable vault.
+Packed domain dependencies resolve without private source aliases. The private UI archive also provides a catalog fixture entry for host previews that exercise Studio's deterministic application services against their own disposable vault. The fixture entry awaits host credential availability and write operations.
 
 ## BC-ARCH-001 — Separate presentation, host, and domain ownership
 

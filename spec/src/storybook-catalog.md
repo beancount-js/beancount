@@ -45,6 +45,8 @@ in the same order.
 component inventory, interactions, accessibility, responsive containment,
 themes, and the production build without requiring screenshot baselines. Ingestion stories
 MUST exercise the Sources toolbar, bundled bank marks, merchant page size, and rule action menu.
+The fixture service awaits the host’s credential availability and save operations before returning settings, starting sync, or acknowledging a key update.
+
 The fixture service can validate host-managed configuration against a scoped
 list of credential references and exercise the fixed key mask, grouped draft
 visibility controls, flush action geometry in both field states, and write-only rotation in an embedded preview.
