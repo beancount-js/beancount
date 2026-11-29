@@ -27,7 +27,9 @@ The published Studio package closure is the same 13-package graph admitted by
 the checked pnpm archive receipt. Every package uses public npm access and exact
 repository provenance; application and CLI hosts remain private. Consumers may
 therefore replace the temporary archive projection with registry semver without
-changing Studio's package boundaries.
+changing Studio's package boundaries. A governed minor Changeset covers the
+complete public closure when the configured trusted publishers need validation,
+so no package is left on an expiring unexercised OIDC connection.
 
 ## BC-ARCH-001 — Separate presentation, host, and domain ownership
 
