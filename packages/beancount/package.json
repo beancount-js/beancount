@@ -46,5 +46,24 @@
     "vite-plugin-dts": "^4.3.0",
     "vitest": "^2.1.5"
   },
-  "license": "GPL-2.0-only"
+  "license": "GPL-2.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beancount-js/beancount.git",
+    "directory": "packages/beancount"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "NOTICE.md",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.test.*",
+    "!src/**/*.spec.*",
+    "!src/**/*.test.*",
+    "!src/**/__tests__/**"
+  ]
 }

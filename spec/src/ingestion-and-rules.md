@@ -1,5 +1,8 @@
 # Ingestion and rules
 
+The ingestion model and connector packages are published with the Studio npm
+closure so archive and registry consumers resolve the same implementation.
+
 ## BC-ING-001 — Connect external transaction sources through host services
 
 **Requirement.** Server mode MUST expose project-scoped connectors for the

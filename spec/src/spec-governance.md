@@ -60,3 +60,19 @@ require pull requests and both up-to-date checks while allowing solo maintenance
 - CI uses Node 24, mdBook 0.5.4, and a frozen pnpm installation.
 - Branch protection requires zero human approvals and blocks force-push/deletion.
 - Verification records the protected contexts and a successful hosted run.
+
+## BC-GOV-006 — Publish the portable package graph with trusted provenance
+
+**Requirement.** The repository MUST release the archive-qualified Studio
+package closure through Changesets and npm trusted publishing from the public
+GitHub repository. Publication MUST use the `npm-production` environment,
+short-lived OIDC credentials, npm provenance, public access, and an exact
+repository URL for every package. The workflow MUST verify every published
+name, version, and integrity receipt before succeeding.
+
+### Acceptance details
+
+- The release workflow opens a version pull request when changesets exist.
+- Publication runs only after successful default-branch CI and an explicit repository approval variable.
+- `@beancount-js/app` and `@beancount-js/cli` remain private hosts.
+- Initial package creation and trusted-publisher setup remain explicit, auditable maintainer operations.

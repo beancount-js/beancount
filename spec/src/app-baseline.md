@@ -23,6 +23,12 @@ fixed mask with a pencil-in-a-square update action. The update action and editin
 button group fit flush against the field edges. The UI archive includes the built-in bank marks.
 Packed domain dependencies resolve without private source aliases. The private UI archive also provides a catalog fixture entry for host previews that exercise Studio's deterministic application services against their own disposable vault. The fixture entry awaits host credential availability and write operations.
 
+The published Studio package closure is the same 13-package graph admitted by
+the checked pnpm archive receipt. Every package uses public npm access and exact
+repository provenance; application and CLI hosts remain private. Consumers may
+therefore replace the temporary archive projection with registry semver without
+changing Studio's package boundaries.
+
 ## BC-ARCH-001 — Separate presentation, host, and domain ownership
 
 **Requirement.** `packages/ui` MUST own controllers and presentation,

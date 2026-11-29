@@ -42,3 +42,4 @@ owning implementation slices land.
 | BC-GOV-003  | Implemented | Mapped spec-first protection covers active parser, accounting, UI, ingestion, host, catalog, and governance paths; `AGENTS.md` requires discovery and focused gates.    |
 | BC-GOV-004  | Implemented | `pnpm spec:check` runs validation, mdBook, spec-first, baseline, and source-catalog lanes; `pnpm checks` composes it with `checks:functional`.                           |
 | BC-GOV-005  | Implemented | GitHub run `44617472061` passed named Specification and Application jobs; `beancount-studio` protection requires both strict checks and PRs with zero approvals and blocks force-push/deletion. |
+| BC-GOV-006  | Partial | Package manifests, Changesets configuration, OIDC workflow and registry receipt verification are implemented. Initial npm publication, per-package trusted-publisher registration and a successful hosted publish remain pending. |
