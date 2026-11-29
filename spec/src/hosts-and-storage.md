@@ -1,5 +1,9 @@
 # Hosts and storage
 
+The portable server, web, and workspace contracts used by the UI archive are
+published with the Studio npm closure. Executable app and CLI hosts remain
+private repository packages.
+
 ## BC-HOST-001 — Keep host capabilities behind the data-source boundary
 
 **Requirement.** Presentation code MUST obtain projects, files, resources,

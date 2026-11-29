@@ -144,7 +144,7 @@
     >
       <Edit class="size-3" />
     </Dialog.Trigger>
-    <Dialog.Content class="text-xs sm:max-w-[700px]">
+    <Dialog.Content data-beancount-portal class="text-xs sm:max-w-[700px]">
       {#if errors.length}
         <Dialog.Description class="pt-2">
           {#each errors as error}

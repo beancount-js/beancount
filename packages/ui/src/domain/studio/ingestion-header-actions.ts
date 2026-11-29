@@ -1,3 +1,4 @@
+import type { EmbeddedLedgerEditorCommands } from "../../components/application/embedded";
 import { useStudioWorkspace } from "./workspace";
 
 export type IngestionEditorHeaderActions = {
@@ -132,7 +133,13 @@ export type IngestionHeaderActions =
   | IngestionAccountsHeaderActions
   | IngestionRulesHeaderActions
   | LedgerEditorHeaderActions
-  | AccountActivityHeaderActions;
+  | AccountActivityHeaderActions
+  | {
+      kind: "host-ledger";
+      onSave: () => void;
+      saveDisabled: boolean;
+      commands?: EmbeddedLedgerEditorCommands;
+    };
 
 /** Ingestion controls rendered in `studio-workspace-header`. */
 export function useIngestionHeaderActions() {

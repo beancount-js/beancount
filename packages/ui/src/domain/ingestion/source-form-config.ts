@@ -12,7 +12,18 @@ import MerchantComboField from "../components/form/MerchantComboField.svelte";
 import SecretField from "../components/form/SecretField.svelte";
 import SwitchField from "../components/form/SwitchField.svelte";
 
+import type {
+  StoreIngestionCredential,
+  IngestionConfigResponse,
+  IngestionCredentialOption,
+  IngestionCredentialTarget,
+} from "./types";
+
 export type SourceFormContext = {
+  credentialOptions?: IngestionCredentialOption[];
+  credentialStorage?: IngestionConfigResponse["credentialStorage"];
+  storeCredential?: StoreIngestionCredential;
+  credentialTarget?: IngestionCredentialTarget;
   accounts: string[];
   projectId?: string;
   /** Key names from the project-root `.env` (values never included). */

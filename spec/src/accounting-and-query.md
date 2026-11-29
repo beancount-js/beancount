@@ -41,6 +41,12 @@ plugin failures as diagnostics.
 **Requirement.** Studio MUST provide filter expressions, Bean Query Language
 execution, and the report projections required by the active application.
 
+Packed accounting and query entry points resolve their internal modules from
+the built package without an application-specific source alias.
+
+The accounting, filter, and query packages belong to the public Studio npm
+closure and retain their checked workspace relationships when packed.
+
 ### Acceptance details
 
 - Parsers produce typed syntax and useful diagnostics.

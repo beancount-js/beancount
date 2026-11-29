@@ -10,7 +10,6 @@
   import IngestionRunHistory from "../../domain/components/IngestionRunHistory.svelte";
   import RulesSettings from "../../domain/components/RulesSettings.svelte";
   import IngestionRunAudit from "../../domain/components/IngestionRunAudit.svelte";
-  import { BeancountControllerKey } from "../../controller/context";
   import JournalTable from "../../domain/components/JournalTable.svelte";
   import AccountDetails from "../../domain/components/AccountDetails.svelte";
   import Editor from "../../domain/components/Editor.svelte";
@@ -19,13 +18,7 @@
   import ResourceViewer from "../../domain/components/ResourceViewer.svelte";
   import JournalRecordRouteSheet from "../../domain/components/JournalRecordRouteSheet.svelte";
   import IngestionHeaderActions from "../../domain/components/IngestionHeaderActions.svelte";
-  import {
-    setContext,
-    onMount,
-    onDestroy,
-    untrack,
-    type Snippet,
-  } from "svelte";
+  import { onMount, onDestroy, untrack, type Snippet } from "svelte";
   import {
     AppShellController,
     createLocalStorageAppShellLayoutPersistence,
@@ -34,8 +27,9 @@
   import { Button } from "@lapismd/design-core/shadcn/button";
   import * as Tooltip from "@lapismd/design-core/shadcn/tooltip";
 
-  import { ContextKey } from "../../domain/context";
-  import { ClockKey } from "../../domain/components/dashboard/clock";
+  import { provideStudioPresentation } from "./presentation";
+  import type { EmbeddedLedgerSource } from "./embedded";
+  import type { IngestionHeaderActions as HeaderActions } from "../../domain/studio/ingestion-header-actions";
   import IncomeStatement from "../../domain/components/IncomeStatement.svelte";
   import BalanceSheet from "../../domain/components/BalanceSheet.svelte";
   import TrialBalance from "../../domain/components/TrialBalance.svelte";
@@ -53,7 +47,9 @@
   let {
     controller,
     displayMode = "auto",
+    embedded = false,
     layoutStorage,
+    ledgerEditor,
     details,
     detailsLabel = "Details",
     detailsTitle = "Details",
@@ -61,25 +57,57 @@
   }: {
     controller: BeancountController;
     displayMode?: AppShellDisplayMode;
+    /** Render inside the host's main landmark. */
+    embedded?: boolean;
     layoutStorage?: Storage;
+    /** Optional host editor for physical ledger files on the Editor route. */
+    ledgerEditor?: Snippet<[EmbeddedLedgerSource]>;
     /** Optional host-owned panel for future application extensions. */
     details?: Snippet;
     detailsLabel?: string;
     detailsTitle?: string;
     detailsMobileLabel?: string;
   } = $props();
-  setContext(
-    BeancountControllerKey,
-    untrack(() => controller),
+  provideStudioPresentation(untrack(() => controller));
+  const editorPath = $derived(
+    ["/editor", "/directives"].includes(controller.state.route.path)
+      ? controller.state.activeFile
+      : "",
   );
-  setContext(
-    ContextKey,
-    untrack(() => controller.presentation),
-  );
-  setContext(
-    ClockKey,
-    untrack(() => controller.clock),
-  );
+  const registerSaveAction: EmbeddedLedgerSource["registerSaveAction"] = (
+    onSave,
+    saveDisabled,
+    commands,
+  ) => {
+    const actions = controller.workspace.headerActions;
+    const entry: HeaderActions = {
+      kind: "host-ledger",
+      onSave,
+      saveDisabled,
+      commands,
+    };
+    actions.set(entry);
+    return () =>
+      actions.update((current) => (current === entry ? null : current));
+  };
+  const editorSource = $derived.by((): EmbeddedLedgerSource | undefined => {
+    const { route, snapshot, activeFile } = controller.state;
+    if (!ledgerEditor || route.path !== "/editor" || !snapshot) return;
+    const file = snapshot.ledgerFiles.find(({ path }) => path === activeFile);
+    const revision = snapshot.revisions.find(({ path }) => path === activeFile);
+    if (!file || !revision) return;
+    return {
+      path: file.path,
+      contents: file.contents,
+      revision: revision.revision,
+      line: Number(route.query.line) || undefined,
+      registerSaveAction,
+      save: (contents, expectedRevision) =>
+        controller.actions.saveFile(file.path, contents, expectedRevision, {
+          reportStatus: false,
+        }),
+    };
+  });
   const shell = untrack(
     () =>
       new AppShellController({
@@ -156,14 +184,15 @@
     <BeancountAppShell
       controller={shell}
       {displayMode}
+      {embedded}
       title={routeTitle(controller.state.route)}
       projectName={controller.state.snapshot?.project.name ??
         "Beancount Studio"}
-      onOpenSettings={() => controller.actions.openSettings()}
       canNavigateBack={controller.state.canNavigateBack}
       canNavigateForward={controller.state.canNavigateForward}
       onBack={controller.actions.back}
       onForward={controller.actions.forward}
+      documentPath={editorPath}
       {details}
       {detailsLabel}
       {detailsTitle}
@@ -222,6 +251,8 @@
                 {:else if controller.state.route.path === "/accounts" || controller.state.route.params.account}<AccountDetails
                     account={controller.state.route.params.account ?? ""}
                   />
+                {:else if ledgerEditor && editorSource}
+                  {@render ledgerEditor(editorSource)}
                 {:else if controller.state.route.path === "/editor" || controller.state.route.path === "/directives"}<Editor
                   />
                 {:else if controller.state.route.path === "/query"}<Query />

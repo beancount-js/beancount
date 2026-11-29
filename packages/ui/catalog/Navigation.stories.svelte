@@ -4,6 +4,31 @@
   import BeancountApplication from "../src/components/application/BeancountApplication.svelte";
   import ApplicationHarness from "./ApplicationHarness.svelte";
   import { expectContainedShell } from "./layout-assertions";
+  async function expectSettingsFeedback(button: HTMLElement) {
+    const target = button.getBoundingClientRect();
+    const icon = button.querySelector("svg")!.getBoundingClientRect();
+    const centerX = Math.abs(
+      icon.left + icon.width / 2 - target.left - target.width / 2,
+    );
+    const centerY = Math.abs(
+      icon.top + icon.height / 2 - target.top - target.height / 2,
+    );
+    expect(centerX).toBeLessThanOrEqual(0.5);
+    expect(centerY).toBeLessThanOrEqual(0.5);
+
+    if (import.meta.env.MODE === "test") {
+      const { page } = await import("vitest/browser");
+      const restingBackground = getComputedStyle(button).backgroundColor;
+      await page.elementLocator(button).hover();
+      await waitFor(() =>
+        expect(getComputedStyle(button).backgroundColor).not.toBe(
+          restingBackground,
+        ),
+      );
+      await page.elementLocator(button).unhover();
+    }
+  }
+
   async function expectSelectedChoice(
     canvas: HTMLElement,
     selector: string,
@@ -335,18 +360,38 @@
     await canvas.findByRole("heading", { name: "Financial dashboard" });
     await userEvent.click(canvas.getByRole("button", { name: "Journal" }));
     await canvas.findByRole("radio", { name: "Transactions" });
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Project settings" }),
+    const settingsButton = canvas.getByRole("button", {
+      name: "Project settings",
+    });
+    const modes = canvas.getByRole("group", { name: "Sidebar modes" });
+    expect(within(modes).getAllByRole("radio")).toHaveLength(3);
+    expect(modes.nextElementSibling).toBe(settingsButton);
+    expect(settingsButton.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      modes.getBoundingClientRect().right,
     );
+    await expectSettingsFeedback(settingsButton);
+    await userEvent.click(settingsButton);
     const settings = within(
       await canvas.findByRole("navigation", { name: "Ledger settings" }),
     );
+    const back = settings.getByRole("button", {
+      name: "Back to ledger navigation",
+    });
+    const settingsHome = settings.getByRole("button", {
+      name: "Project settings",
+    });
+    expect(back.nextElementSibling).toBe(settingsHome);
+    expect(settingsHome.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      back.getBoundingClientRect().right,
+    );
+    await expectSettingsFeedback(settingsHome);
     await expect(
       settings.getByRole("button", { name: "Accounts" }),
     ).toHaveAttribute("aria-current", "page");
-    await expect(
-      await settings.findByRole("button", { name: /^Review/ }),
-    ).toBeVisible();
+    const reviewLabel = await settings.findByRole("button", {
+      name: /^Review/,
+    });
+    await expect(reviewLabel).toBeVisible();
     await waitFor(() =>
       expect(
         settings.getAllByRole("button", { name: "Merchants" }),
@@ -390,40 +435,35 @@
     ).toBeLessThanOrEqual(1);
     if (import.meta.env.MODE === "test") {
       const { page } = await import("vitest/browser");
-      const importGroup = groupLabel.parentElement!;
-      const restingBackground = getComputedStyle(importGroup).backgroundColor;
-      const childBackground = getComputedStyle(groupLabel).backgroundColor;
-      await page.elementLocator(disclosure).hover();
-      await waitFor(() =>
-        expect(getComputedStyle(importGroup).backgroundColor).not.toBe(
-          restingBackground,
-        ),
-      );
-      expect(getComputedStyle(disclosure).backgroundColor).toBe(
-        childBackground,
-      );
-      expect(getComputedStyle(groupLabel).backgroundColor).toBe(
-        childBackground,
-      );
-      await page.elementLocator(disclosure).unhover();
-      await waitFor(() =>
-        expect(getComputedStyle(importGroup).backgroundColor).toBe(
-          restingBackground,
-        ),
-      );
-      await page.elementLocator(groupLabel).hover();
-      await waitFor(() =>
-        expect(getComputedStyle(importGroup).backgroundColor).not.toBe(
-          restingBackground,
-        ),
-      );
-      expect(getComputedStyle(disclosure).backgroundColor).toBe(
-        childBackground,
-      );
-      expect(getComputedStyle(groupLabel).backgroundColor).toBe(
-        childBackground,
-      );
-      await page.elementLocator(groupLabel).unhover();
+      const reviewDisclosure = settings.getByRole("button", {
+        name: /^(Collapse|Expand) review navigation$/,
+      });
+      for (const [toggle, label] of [
+        [disclosure, groupLabel],
+        [reviewDisclosure, reviewLabel],
+      ] as const) {
+        const row = label.parentElement!;
+        const restingBackground = getComputedStyle(row).backgroundColor;
+        const childBackground = getComputedStyle(label).backgroundColor;
+        for (const button of [toggle, label]) {
+          await page.elementLocator(button).hover();
+          await waitFor(() =>
+            expect(getComputedStyle(row).backgroundColor).not.toBe(
+              restingBackground,
+            ),
+          );
+          expect(getComputedStyle(toggle).backgroundColor).toBe(
+            childBackground,
+          );
+          expect(getComputedStyle(label).backgroundColor).toBe(childBackground);
+          await page.elementLocator(button).unhover();
+          await waitFor(() =>
+            expect(getComputedStyle(row).backgroundColor).toBe(
+              restingBackground,
+            ),
+          );
+        }
+      }
     }
     await userEvent.click(disclosure);
     await expect(
@@ -437,9 +477,11 @@
     );
     await userEvent.click(settings.getByRole("button", { name: "History" }));
     await canvas.findByRole("region", { name: "Import History" });
-    await userEvent.click(
-      settings.getByRole("button", { name: "Back to ledger navigation" }),
-    );
+    await userEvent.click(settingsHome);
+    await expect(
+      settings.getByRole("button", { name: "Accounts" }),
+    ).toHaveAttribute("aria-current", "page");
+    await userEvent.click(back);
     await expect(
       await canvas.findByRole("region", { name: "Journal" }),
     ).toBeVisible();

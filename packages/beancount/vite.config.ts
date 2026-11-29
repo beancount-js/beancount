@@ -11,7 +11,8 @@ export default defineConfig({
       entry: "src/index.ts",
     },
     rollupOptions: {
-      external: (id) => id !== "tslib" && !/^(\.?\/|\w:)/.test(id),
+      external: (id) =>
+        id !== "tslib" && id !== "rrule" && !/^[./\0]|^\w:/.test(id),
     },
   },
   test: {

@@ -4,6 +4,12 @@ Studio implements a Beancount-compatible language at the upstream baseline
 recorded in `packages/beancount/src/parity/upstream.ts`. This chapter explicitly
 separates upstream behavior from Studio additions.
 
+The parser’s ESM build shares the Beancount grammar and Lezer modules with the
+consuming editor. Its standalone UMD build remains self-contained.
+
+The parser and CodeMirror language packages are independently publishable
+members of the public Studio npm closure.
+
 ## BC-LANG-001 — Preserve the pinned upstream language baseline
 
 **Requirement.** The parser and accounting loader MUST preserve the supported

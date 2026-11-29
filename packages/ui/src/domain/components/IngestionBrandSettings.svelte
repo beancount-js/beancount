@@ -11,7 +11,7 @@
   import { useNavigation } from "../router/router";
   import { useStudioWorkspace } from "../studio/workspace";
   import { useIngestionApi, ingestionPath } from "../ingestion/api";
-  const { ingestionJson } = useIngestionApi();
+  const { ingestionJson, storeCredential } = useIngestionApi();
   import {
     brandSettingsForm,
     brandSettingsToggleForm,
@@ -22,7 +22,10 @@
     type EditableIngestionConfig,
   } from "../ingestion/source-form";
   import type { SourceFormContext } from "../ingestion/source-form-config";
-  import type { IngestionConfigResponse } from "../ingestion/types";
+  import type {
+    IngestionConfigResponse,
+    IngestionCredentialTarget,
+  } from "../ingestion/types";
   import BrandSettingsSkeleton from "./skeletons/BrandSettingsSkeleton.svelte";
 
   const { snapshot } = useStudioWorkspace();
@@ -42,12 +45,17 @@
   const formContext = $derived({
     accounts: loadedConfig?.accounts ?? [],
     envKeys: $snapshot?.envKeys ?? [],
+    credentialOptions: loadedConfig?.credentialOptions,
+    credentialStorage: loadedConfig?.credentialStorage,
+    storeCredential: storeProjectCredential,
+    credentialTarget: { brandfetch: true },
   } satisfies SourceFormContext);
   const brandIssues = $derived(
     config
-      ? validateEditableIngestionConfig(config).filter((issue) =>
-          issue.path?.startsWith("brandfetch"),
-        )
+      ? validateEditableIngestionConfig(
+          config,
+          formContext.credentialOptions,
+        ).filter((issue) => issue.path?.startsWith("brandfetch"))
       : [],
   );
   const issues = $derived(augmentCredentialIssues(brandIssues));
@@ -60,12 +68,39 @@
     ) {
       next.push({
         fieldId: "brandfetch.clientId",
-        message:
-          "Brandfetch Logo API client ID is not available in this environment",
+        message: formContext.credentialOptions
+          ? "Set the Brandfetch key in Lapis"
+          : "Brandfetch Logo API client ID is not available in this environment",
         severity: "warning",
       });
     }
     return next;
+  }
+
+  async function storeProjectCredential(
+    target: IngestionCredentialTarget,
+    secret: string,
+    signal: AbortSignal,
+  ) {
+    const projectId = $snapshot?.project.id;
+    if (!projectId || !loadedConfig?.credentialStorage) {
+      throw new Error("Secret storage is unavailable.");
+    }
+    const option = await storeCredential(projectId, target, secret, signal);
+    signal.throwIfAborted();
+    if ($snapshot?.project.id !== projectId || !loadedConfig) {
+      throw new Error("The active project changed.");
+    }
+    loadedConfig = {
+      ...loadedConfig,
+      credentialOptions: [
+        ...(loadedConfig.credentialOptions ?? []).filter(
+          ({ value }) => value !== option.value,
+        ),
+        option,
+      ],
+    };
+    return option;
   }
 
   async function load() {
@@ -110,7 +145,10 @@
       window.clearTimeout(saveTimer);
       saveTimer = null;
     }
-    const allIssues = validateEditableIngestionConfig(config);
+    const allIssues = validateEditableIngestionConfig(
+      config,
+      formContext.credentialOptions,
+    );
     if (allIssues.length) {
       const hasBrandIssues = allIssues.some((issue) =>
         issue.path?.startsWith("brandfetch"),

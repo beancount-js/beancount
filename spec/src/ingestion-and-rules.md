@@ -1,22 +1,32 @@
 # Ingestion and rules
 
+The ingestion model and connector packages are published with the Studio npm
+closure so archive and registry consumers resolve the same implementation.
+
 ## BC-ING-001 — Connect external transaction sources through host services
 
 **Requirement.** Server mode MUST expose project-scoped connectors for the
 supported Monzo, Starling, and Lunch Flow sources without placing credentials
-or live bank requests in the presentation package.
+or live bank requests in the presentation package. A host that supplies
+credential choices MUST use those references for source and brand credentials,
+including structured forms and YAML validation. If the host supports writing credentials, each
+source and Brandfetch MUST expose a value update for its own stable reference.
+
+The marks come from the banks’ own sites. [Monzo](https://static-assets.monzo.com/monzo-com/200b145e14767bb396621512d300a0c688f9c7fb/_next/static/media/favicon.4c6ebc6f.svg) · [Starling](https://www.starlingbank.com/media-library/sb-logo.png)
 
 ### Acceptance details
 
 - Credentials are represented by host-owned secret references.
 - Connector discovery and configuration produce actionable diagnostics.
 - Fixture and route tests do not claim qualification of external credentials.
+- Monzo and Starling source cards use bundled bank marks when no merchant image is available.
 
 ## BC-ING-002 — Import and synchronize repeatably
 
 **Requirement.** Import and synchronization jobs MUST normalize connector data,
 track progress and events, and avoid duplicating previously accepted source
-transactions.
+transactions. The Sources toolbar MUST expose Sync all as a borderless
+icon button with a tooltip and an accessible name.
 
 ### Acceptance details
 

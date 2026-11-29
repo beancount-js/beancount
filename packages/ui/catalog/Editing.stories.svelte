@@ -95,6 +95,13 @@
       { skipClick: true },
     );
     const save = canvas.getByRole("button", { name: "Save ledger" });
+    expect(save.closest('header[aria-label="Page toolbar"]')).not.toBeNull();
+    expect(save.textContent?.trim()).toBe("");
+    expect(
+      within(
+        canvas.getByRole("navigation", { name: "Application navigation" }),
+      ).getByText(/\.beancount$/),
+    ).toBeVisible();
     await userEvent.click(save);
     await waitFor(() => expect(save).toBeDisabled());
     await userEvent.click(canvas.getByRole("button", { name: "Dashboard" }));

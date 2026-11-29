@@ -4,6 +4,7 @@
     LayoutPanelLeft,
     SearchIcon,
     Plus,
+    Settings,
   } from "@lucide/svelte";
   import type { BeancountController, SidebarMode } from "../../controller";
   import { Button } from "@lapismd/design-core/shadcn/button";
@@ -15,7 +16,14 @@
   let {
     controller,
     onNavigate,
-  }: { controller: BeancountController; onNavigate: () => void } = $props();
+    ledgerLabel,
+    onOpenSettings,
+  }: {
+    controller: BeancountController;
+    onNavigate: () => void;
+    ledgerLabel?: string;
+    onOpenSettings?: () => void;
+  } = $props();
   const sidebar = $derived(controller.state.sidebar);
   const actions = $derived(controller.actions.sidebar);
   const modes = [
@@ -25,31 +33,53 @@
   ] as const;
 </script>
 
+{#snippet settingsAction()}
+  <Button
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    class="beancount-settings-action shrink-0"
+    aria-label="Project settings"
+    title="Ledger settings"
+    onclick={onOpenSettings ?? (() => controller.actions.openSettings())}
+  >
+    <Settings aria-hidden="true" />
+  </Button>
+{/snippet}
+
 <div class="beancount-navigation flex h-full min-h-0 flex-1 flex-col gap-3 p-2">
   {#if !sidebar.settings}
-    <ToggleGroup.Root
-      type="single"
-      value={sidebar.mode}
-      onValueChange={(value) => {
-        if (value) actions.setMode(value as SidebarMode);
-      }}
-      spacing={1}
-      size="sm"
-      class="beancount-sidebar-modes"
-      aria-label="Sidebar modes"
-    >
-      {#each modes as mode}
-        <ToggleGroup.Item
-          value={mode.id}
-          data-sidebar-mode={mode.id}
-          aria-label={mode.label}
-          title={mode.label}><mode.icon /></ToggleGroup.Item
-        >
-      {/each}
-    </ToggleGroup.Root>
+    <div class="flex items-center gap-2">
+      <ToggleGroup.Root
+        type="single"
+        value={sidebar.mode}
+        onValueChange={(value) => {
+          if (value) actions.setMode(value as SidebarMode);
+        }}
+        spacing={1}
+        size="sm"
+        class="beancount-sidebar-modes"
+        aria-label="Sidebar modes"
+      >
+        {#each modes as mode}
+          <ToggleGroup.Item
+            value={mode.id}
+            data-sidebar-mode={mode.id}
+            aria-label={mode.label}
+            title={mode.label}><mode.icon /></ToggleGroup.Item
+          >
+        {/each}
+      </ToggleGroup.Root>
+      {@render settingsAction()}
+    </div>
   {/if}
   {#if sidebar.settings || sidebar.mode === "workspace"}
-    <BeancountLedgerNavigation {controller} {onNavigate} />
+    <BeancountLedgerNavigation
+      {controller}
+      {onNavigate}
+      {settingsAction}
+      label={ledgerLabel}
+    />
   {:else if sidebar.mode === "search"}
     <Search />
   {:else}
@@ -138,7 +168,8 @@
   .beancount-navigation :global(.beancount-sidebar-modes) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     gap: 0.25rem;
     padding: 0.25rem;
     border: 1px solid var(--sidebar-border, var(--border));
@@ -194,7 +225,10 @@
   .beancount-navigation :global([data-ledger-file-row]),
   .beancount-navigation :global([data-ledger-folder-row]),
   .beancount-navigation :global([data-ledger-tag-row]),
-  .beancount-navigation :global([data-ledger-settings-sidebar] button) {
+  .beancount-navigation
+    :global(
+      [data-ledger-settings-sidebar] button:not(.beancount-settings-action)
+    ) {
     justify-content: flex-start;
   }
   .beancount-navigation :global(label > input) {
@@ -296,10 +330,18 @@
   }
   .beancount-navigation
     :global(
-      [data-ledger-settings-sidebar] button:not([aria-current="page"]):hover
+      [data-ledger-settings-sidebar]
+        button:not([aria-current="page"], .beancount-settings-action):hover
     ) {
     background: var(--sidebar-accent, var(--accent));
     color: var(--sidebar-accent-foreground, var(--foreground));
+  }
+  .beancount-navigation :global(.beancount-settings-action:hover) {
+    background-color: color-mix(
+      in srgb,
+      var(--sidebar-foreground, var(--foreground)) 10%,
+      transparent
+    );
   }
   .beancount-navigation
     :global([data-ledger-settings-sidebar] button[aria-current="page"]),

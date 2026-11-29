@@ -13,9 +13,14 @@ import type { EditableIngestionConfig } from "./source-form";
 
 const DEFAULT_BRANDFETCH_CLIENT_ID = "env:BRANDFETCH_CLIENT_ID";
 
-function brandfetchClientId(value: string | undefined) {
+function brandfetchClientId(
+  value: string | undefined,
+  context: SourceFormContext,
+) {
   const next = value?.trim();
-  return next || DEFAULT_BRANDFETCH_CLIENT_ID;
+  return (
+    next || (context.credentialOptions ? "" : DEFAULT_BRANDFETCH_CLIENT_ID)
+  );
 }
 
 function withBrandfetch(
@@ -48,13 +53,13 @@ export const brandSettingsToggleForm = createFormConfig<
       label: "Brand logos",
       ariaLabel: "Configure Brandfetch Logo API",
       get: (config) => Boolean(config.brandfetch),
-      set: (config, enabled) =>
+      set: (config, enabled, context) =>
         withBrandfetch(
           config,
           enabled
             ? {
                 enabled: false,
-                clientId: DEFAULT_BRANDFETCH_CLIENT_ID,
+                clientId: brandfetchClientId(undefined, context),
                 highResolution: false,
               }
             : undefined,
@@ -112,11 +117,12 @@ export const brandSettingsForm: FormConfig<
       path: "brandfetch.clientId",
       ariaLabel: "Brandfetch Logo API client ID",
       envPlaceholder: "BRANDFETCH_CLIENT_ID",
-      get: (config) => brandfetchClientId(config.brandfetch?.clientId),
-      set: (config, clientId) =>
+      get: (config, context) =>
+        brandfetchClientId(config.brandfetch?.clientId, context),
+      set: (config, clientId, context) =>
         withBrandfetch(config, {
           ...currentBrandfetch(config),
-          clientId: brandfetchClientId(clientId),
+          clientId: brandfetchClientId(clientId, context),
         }),
     }),
   ],

@@ -17,7 +17,7 @@
   const ingestionHeaderActions = useIngestionHeaderActions();
   import { useStudioWorkspace } from "../studio/workspace";
   import { useIngestionApi, ingestionPath } from "../ingestion/api";
-  const { ingestionJson } = useIngestionApi();
+  const { ingestionJson, storeCredential } = useIngestionApi();
   import { ingestionSamples, type IngestionSample } from "../ingestion/samples";
   import { isGroupedSource, sourceSecretRef } from "../ingestion/connectors";
   import { isSecretConfigured } from "../ingestion/secret-ref";
@@ -25,6 +25,8 @@
     duplicateIngestionSource,
     editableIngestionConfig,
     newIngestionSource,
+    managedCredentialIssues,
+    withSourceSecretRef,
     parseEditableIngestionYaml,
     serializeEditableIngestionYaml,
     sourceFromSample,
@@ -37,7 +39,10 @@
   const { latestIngestionSyncJob } = useIngestionSync();
   import { useSyncStatus } from "../studio/sync-status";
   const { beginIngestionSync } = useSyncStatus();
-  import type { IngestionConfigResponse } from "../ingestion/types";
+  import type {
+    IngestionConfigResponse,
+    IngestionCredentialTarget,
+  } from "../ingestion/types";
   import SourcesPageSkeleton from "./skeletons/SourcesPageSkeleton.svelte";
   import IngestionSourceForm, {
     sourceFormSectionIds,
@@ -75,8 +80,9 @@
   /** Open section ids keyed by source index. Missing key = fully expanded. */
   let openBySourceIndex = $state<Record<number, string[]>>({});
 
+  const credentialOptions = $derived(loadedConfig?.credentialOptions);
   const validationIssues = $derived(
-    config ? validateEditableIngestionConfig(config) : [],
+    config ? validateEditableIngestionConfig(config, credentialOptions) : [],
   );
   const sectionsCollapsedAll = $derived(
     config
@@ -129,6 +135,32 @@
       (source) => connectionStatuses[source.id]?.connected,
     ),
   );
+
+  async function storeProjectCredential(
+    target: IngestionCredentialTarget,
+    secret: string,
+    signal: AbortSignal,
+  ) {
+    const projectId = $snapshot?.project.id;
+    if (!projectId || !loadedConfig?.credentialStorage) {
+      throw new Error("Secret storage is unavailable.");
+    }
+    const option = await storeCredential(projectId, target, secret, signal);
+    signal.throwIfAborted();
+    if ($snapshot?.project.id !== projectId || !loadedConfig) {
+      throw new Error("The active project changed.");
+    }
+    loadedConfig = {
+      ...loadedConfig,
+      credentialOptions: [
+        ...(loadedConfig.credentialOptions ?? []).filter(
+          ({ value }) => value !== option.value,
+        ),
+        option,
+      ],
+    };
+    return option;
+  }
 
   async function load() {
     if (!$snapshot || isWeb) return;
@@ -208,7 +240,11 @@
     config = {
       ...config,
       sources: config.sources.map((source, sourceIndex) =>
-        sourceIndex === index ? next : source,
+        sourceIndex === index
+          ? credentialOptions && source.id !== next.id
+            ? withSourceSecretRef(next, "")
+            : next
+          : source,
       ),
     };
     scheduleSave();
@@ -245,7 +281,9 @@
   function connectSampleDirect(sample: IngestionSample) {
     if (!config) return;
     const source = sourceFromSample(sample.template, config.sources);
-    appendConnectedSource(source);
+    appendConnectedSource(
+      credentialOptions ? withSourceSecretRef(source, "") : source,
+    );
   }
 
   function appendConnectedSource(source: EditableIngestionSource) {
@@ -267,7 +305,13 @@
     if (!current) return;
     const source = duplicateIngestionSource(current, config.sources);
     const nextIndex = config.sources.length;
-    config = { ...config, sources: [...config.sources, source] };
+    config = {
+      ...config,
+      sources: [
+        ...config.sources,
+        credentialOptions ? withSourceSecretRef(source, "") : source,
+      ],
+    };
     mode = "form";
     setOpenSectionsFor(
       nextIndex,
@@ -308,6 +352,14 @@
   function applyYaml(options?: { schedule?: boolean }) {
     try {
       const next = parseEditableIngestionYaml(yamlText);
+      if (
+        credentialOptions &&
+        managedCredentialIssues(next, credentialOptions).length
+      ) {
+        throw new Error(
+          "Set keys in the connection settings before applying YAML.",
+        );
+      }
       config = next;
       expandAllSections(next.sources);
       yamlError = "";
@@ -437,7 +489,7 @@
       saveTimer = null;
     }
     if (mode === "yaml" && !applyYaml({ schedule: false })) return;
-    const issues = validateEditableIngestionConfig(config);
+    const issues = validateEditableIngestionConfig(config, credentialOptions);
     if (issues.length) {
       const invalidIndex = firstInvalidSource(issues);
       if (invalidIndex !== undefined) {
@@ -555,6 +607,9 @@
                 samples={ingestionSamples}
                 envKeys={$snapshot?.envKeys ?? []}
                 {connectionStatuses}
+                {credentialOptions}
+                credentialStorage={loadedConfig?.credentialStorage}
+                storeCredential={storeProjectCredential}
                 {saving}
                 onChange={(index, next) => updateSource(index, next)}
                 onConnectSample={connectSampleDirect}
@@ -655,6 +710,9 @@
                     loadedConfig?.accounts ??
                     []}
                   issues={issuesForSource(index)}
+                  {credentialOptions}
+                  credentialStorage={loadedConfig?.credentialStorage}
+                  storeCredential={storeProjectCredential}
                   credentialAvailable={serverSource?.credentialAvailable}
                   merchantCredentialAvailable={serverSource?.merchantCredentialAvailable}
                   envKeys={$snapshot?.envKeys ?? []}

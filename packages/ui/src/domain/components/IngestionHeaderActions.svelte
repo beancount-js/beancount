@@ -9,6 +9,7 @@
   import { FoldVertical } from "@lucide/svelte";
   import { Landmark } from "@lucide/svelte";
   import { Pencil } from "@lucide/svelte";
+  import { ListOrdered, Wand2 } from "@lucide/svelte";
   import { Play } from "@lucide/svelte";
   import { Plus } from "@lucide/svelte";
   import { RefreshCw } from "@lucide/svelte";
@@ -47,7 +48,10 @@
             class="h-8 cursor-pointer px-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
             >File</DropdownMenu.Trigger
           >
-          <DropdownMenu.Content class="!w-max min-w-44 whitespace-nowrap">
+          <DropdownMenu.Content
+            data-beancount-portal
+            class="!w-max min-w-44 whitespace-nowrap"
+          >
             <DropdownMenu.Sub>
               <DropdownMenu.SubTrigger class="pl-8"
                 >Open source</DropdownMenu.SubTrigger
@@ -82,7 +86,10 @@
             class="h-8 cursor-pointer px-2.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
             >Edit</DropdownMenu.Trigger
           >
-          <DropdownMenu.Content class="!w-max min-w-48 whitespace-nowrap">
+          <DropdownMenu.Content
+            data-beancount-portal
+            class="!w-max min-w-48 whitespace-nowrap"
+          >
             <DropdownMenu.Item
               inset
               class="whitespace-nowrap"
@@ -575,7 +582,28 @@
             <Tooltip.Content>Edit selection</Tooltip.Content>
           </Tooltip.Root>
         {/if}
-      {:else if header.kind === "ledger"}
+      {:else if header.kind === "ledger" || header.kind === "host-ledger"}
+        {#if header.kind === "host-ledger" && header.commands}
+          {#each [{ label: "Format ledger", icon: Wand2, run: header.commands.onFormat }, { label: "Go to line", icon: ListOrdered, run: header.commands.onGotoLine }] as { label, icon: Icon, run } (label)}
+            <Tooltip.Root>
+              <Tooltip.Trigger>
+                {#snippet child({ props })}
+                  <Button
+                    {...props}
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={label}
+                    onclick={run}
+                  >
+                    <Icon aria-hidden="true" />
+                  </Button>
+                {/snippet}
+              </Tooltip.Trigger>
+              <Tooltip.Content>{label}</Tooltip.Content>
+            </Tooltip.Root>
+          {/each}
+        {/if}
         <Tooltip.Root>
           <Tooltip.Trigger>
             {#snippet child({ props })}
@@ -586,7 +614,9 @@
                 variant="ghost"
                 class="size-8"
                 aria-label="Save ledger"
-                disabled={!header.dirty}
+                disabled={header.kind === "ledger"
+                  ? !header.dirty
+                  : header.saveDisabled}
                 onclick={(event) => {
                   header.onSave();
                 }}
@@ -610,8 +640,8 @@
                 <Button
                   {...props}
                   type="button"
-                  size="sm"
-                  variant="outline"
+                  size="icon"
+                  variant="ghost"
                   aria-label={header.syncAllBusy
                     ? "Syncing all connections"
                     : "Sync all connections"}
@@ -621,14 +651,13 @@
                   }}
                 >
                   <RefreshCw
-                    data-icon="inline-start"
+                    aria-hidden="true"
                     class={header.syncAllBusy ? "animate-spin" : ""}
                   />
-                  {header.syncAllBusy ? "Syncing…" : "Sync all"}
                 </Button>
               {/snippet}
             </Tooltip.Trigger>
-            <Tooltip.Content>
+            <Tooltip.Content data-beancount-portal>
               {header.syncAllBusy
                 ? "Syncing configured connections…"
                 : header.canSyncAll

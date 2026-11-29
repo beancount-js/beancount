@@ -10,10 +10,12 @@
   let {
     controller,
     displayMode = "auto",
+    embedded = false,
     canNavigateBack = false,
     canNavigateForward = false,
     onBack,
     onForward,
+    documentPath,
     navigation,
     content,
     details,
@@ -28,10 +30,12 @@
   }: {
     controller: AppShellController;
     displayMode?: AppShellDisplayMode;
+    embedded?: boolean;
     canNavigateBack?: boolean;
     canNavigateForward?: boolean;
     onBack?: () => void;
     onForward?: () => void;
+    documentPath?: string;
     navigation?: Snippet;
     content?: Snippet;
     details?: Snippet;
@@ -48,6 +52,7 @@
 
 <div
   class="beancount-shell"
+  data-embedded={embedded || undefined}
   data-mobile={controller.mobile.resolvedMode === "mobile"}
 >
   <nav aria-label="Application navigation" class="beancount-shell__header">
@@ -66,6 +71,11 @@
       disabled={!canNavigateForward}
       onclick={onForward}><ChevronRight aria-hidden="true" /></Button
     >
+    {#if documentPath}
+      <span class="beancount-shell__document" title={documentPath}>
+        {documentPath.split("/").at(-1)}
+      </span>
+    {/if}
     {#if details}<AppShell.Sidebar.Toggle
         shellController={controller}
         side="right"
@@ -108,24 +118,29 @@
             ><span>{projectName}</span></Button
           >
         {:else}
-          <AppShell.Sidebar.Header
-            ><div class="beancount-project-banner" data-project-banner>
-              <div class="beancount-project-banner__mark" aria-hidden="true">
-                B
-              </div>
-              <div class="beancount-project-banner__identity">
-                <p>Beancount Studio</p>
-                <span data-project-name>{projectName}</span>
-              </div>
-              {#if onOpenSettings}<Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Project settings"
-                  title="Ledger settings"
-                  onclick={onOpenSettings}><Settings /></Button
-                >{/if}
-            </div></AppShell.Sidebar.Header
-          >
+          {#if !embedded || onOpenSettings}<AppShell.Sidebar.Header
+              ><div class="beancount-project-banner" data-project-banner>
+                {#if !embedded}
+                  <div
+                    class="beancount-project-banner__mark"
+                    aria-hidden="true"
+                  >
+                    B
+                  </div>
+                {/if}
+                <div class="beancount-project-banner__identity">
+                  {#if !embedded}<p>Beancount Studio</p>{/if}
+                  <span data-project-name>{projectName}</span>
+                </div>
+                {#if onOpenSettings}<Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Project settings"
+                    title="Ledger settings"
+                    onclick={onOpenSettings}><Settings /></Button
+                  >{/if}
+              </div></AppShell.Sidebar.Header
+            >{/if}
           <AppShell.Sidebar.Body scrollable={false}
             >{@render navigation?.()}</AppShell.Sidebar.Body
           >
@@ -146,7 +161,7 @@
           >
             {@render toolbar?.()}
           </div></AppShell.Toolbar
-        ><AppShell.Body layout="regions"
+        ><AppShell.Body layout="regions" element={embedded ? "div" : "main"}
           ><AppShell.Body.Content class="beancount-shell__content"
             >{@render content?.()}</AppShell.Body.Content
           ></AppShell.Body
@@ -183,6 +198,15 @@
     padding: 0.25rem 0.5rem;
     background: var(--sidebar, var(--muted));
   }
+  .beancount-shell__document {
+    min-width: 0;
+    overflow: hidden;
+    margin-inline-start: 0.375rem;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .beancount-project-banner {
     display: flex;
     min-width: 0;
@@ -190,6 +214,20 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem;
+  }
+  .beancount-shell[data-embedded] .beancount-project-banner {
+    padding-block: 0;
+  }
+  .beancount-shell[data-embedded] :global(.beancount-shell__surface),
+  .beancount-shell[data-embedded]
+    :global(
+      .beancount-shell__surface [data-ui-part="mobile-lane"][data-side="left"]
+    ),
+  .beancount-shell[data-embedded]
+    :global(
+      .beancount-shell__surface [data-ui-part="sidebar"][data-side="left"]
+    ) {
+    background: transparent;
   }
   .beancount-project-banner__mark {
     display: grid;

@@ -24,6 +24,12 @@
     await expect(
       await canvas.findByRole("button", { name: "Review Example bookshop" }),
     ).toBeVisible();
+    const transaction = canvas.getByRole("group", {
+      name: "Review Example bookshop",
+    });
+    expect(getComputedStyle(transaction.parentElement!).backgroundColor).toBe(
+      getComputedStyle(document.body).backgroundColor,
+    );
     await waitFor(() =>
       expect(
         canvas.getByRole("button", { name: "Accept 1 ready transaction" }),
@@ -59,6 +65,24 @@
     for (const surface of surfaces) {
       expect(getComputedStyle(surface).backgroundColor).toBe(shellBackground);
     }
+    const sync = await canvas.findByRole("button", {
+      name: "Sync all connections",
+    });
+    await expect(sync).toHaveAttribute("data-variant", "ghost");
+    expect(sync.textContent?.trim()).toBe("");
+    await expect(sync).toBeEnabled();
+    if (import.meta.env.MODE === "test") {
+      const { page } = await import("vitest/browser");
+      await page.elementLocator(sync).hover();
+      await waitFor(() =>
+        expect(
+          document.querySelector(
+            "[data-tooltip-content][data-beancount-portal]",
+          ),
+        ).toHaveTextContent("Sync all configured connections"),
+      );
+      await page.elementLocator(sync).unhover();
+    }
     await waitFor(() =>
       expect(
         canvasElement.querySelectorAll<HTMLImageElement>(
@@ -71,6 +95,15 @@
     );
     for (const logo of sourceLogos) {
       await waitFor(() => expect(logo.naturalWidth).toBeGreaterThan(0));
+    }
+    for (const bank of ["Monzo Bank", "Starling Bank"]) {
+      const heading = await canvas.findByRole("heading", { name: bank });
+      const logo = heading.closest("article")!.querySelector("img")!;
+      await waitFor(() => expect(logo.naturalWidth).toBeGreaterThan(0));
+      const url = new URL(logo.currentSrc);
+      expect(
+        url.protocol === "data:" || url.origin === window.location.origin,
+      ).toBe(true);
     }
     await userEvent.click(
       canvas.getByRole("button", { name: "Switch to edit mode" }),
@@ -198,6 +231,16 @@
       expect(getComputedStyle(title).fontSize).toBe("12px");
       expect(getComputedStyle(title).lineHeight).toBe("16px");
     }
+    if (import.meta.env.MODE === "test") {
+      const dialog = reviewTitle.closest<HTMLElement>('[role="dialog"]')!;
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Close" }),
+      );
+      await waitFor(() => {
+        expect(dialog).not.toBeInTheDocument();
+        expect(getComputedStyle(canvasElement).pointerEvents).not.toBe("none");
+      });
+    }
   }}
   >{#snippet template()}<ApplicationHarness
       displayMode="desktop"
@@ -224,9 +267,18 @@
     for (const surface of surfaces) {
       expect(getComputedStyle(surface).backgroundColor).toBe(shellBackground);
     }
+    const pageSize = canvas.getByRole("button", { name: "Records per page" });
+    await expect(pageSize).toHaveTextContent("25");
+    await userEvent.click(pageSize);
     await userEvent.click(
-      await canvas.findByRole("button", { name: /Example cafe/ }),
+      await within(document.body).findByRole("option", { name: "50" }),
     );
+    await expect(pageSize).toHaveTextContent("50");
+    const edit = await canvas.findByRole("button", { name: /Example cafe/ });
+    await waitFor(() =>
+      expect(getComputedStyle(edit).pointerEvents).not.toBe("none"),
+    );
+    await userEvent.click(edit);
     const dialog = within(document.body);
     const name = await dialog.findByRole("textbox", { name: "Merchant name" });
     await userEvent.clear(name);
@@ -387,11 +439,13 @@
         exact: true,
       }),
     ).toBeVisible();
-    await userEvent.click(
-      await canvas.findByRole("button", {
-        name: "Edit rule Categorise coffee",
-      }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: "Rule actions" }));
+    const menu = within(await within(document.body).findByRole("menu"));
+    for (const name of ["Edit", "Run…", "Delete"]) {
+      const icon = menu.getByRole("menuitem", { name }).querySelector("svg")!;
+      expect(icon.getBoundingClientRect().width).toBeLessThanOrEqual(16);
+    }
+    await userEvent.click(menu.getByRole("menuitem", { name: "Edit" }));
     const page = within(document.body);
     const dialog = await page.findByRole("dialog", {
       name: "Edit transaction rule 'Categorise coffee'",

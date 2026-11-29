@@ -54,5 +54,24 @@
     "vite-plugin-dts": "^4.3.0",
     "vitest": "^2.1.5"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beancount-js/beancount.git",
+    "directory": "packages/beanquery"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "NOTICE.md",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.test.*",
+    "!src/**/*.spec.*",
+    "!src/**/*.test.*",
+    "!src/**/__tests__/**"
+  ]
 }

@@ -8,7 +8,7 @@
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build --mode standalone",
     "checks": "pnpm fmt:check && pnpm lint && pnpm check-types",
     "lint": "eslint ./src --max-warnings 0",
     "lint:fix": "eslint --fix ./src",
@@ -47,5 +47,24 @@
     "prettier": "3.3.3",
     "prettier-plugin-jsdoc": "^1.3.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beancount-js/beancount.git",
+    "directory": "packages/parser"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "NOTICE.md",
+    "!dist/**/*.spec.*",
+    "!dist/**/*.test.*",
+    "!src/**/*.spec.*",
+    "!src/**/*.test.*",
+    "!src/**/__tests__/**"
+  ]
 }

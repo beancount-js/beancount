@@ -4,31 +4,44 @@
 
 **Requirement.** The active UI MUST compose the Design Core shell with project,
 ledger, route, query-history, sidebar, and navigation state owned by each
-controller instance.
+controller instance. An embedded sidebar MUST inherit the host surface and
+begin with navigation controls at every supported width. The Settings icon MUST
+sit to the right of the three navigation modes and move beside Back in settings.
+It MUST be centered in its button and give visible hover feedback in both rows.
+The Review tree row MUST share a single hover surface across its disclosure and label.
+The gear opens Accounts from either row and Back restores the prior ledger view.
 
 ### Acceptance details
 
 - Navigation covers all active product surfaces.
 - Keyboard, pointer, and mobile navigation remain usable.
 - Multiple controller instances do not share mutable project state.
+- Embedded hosts can mount the full Studio shell and render a companion sidebar bound to the same controller.
 
 ## BC-APP-002 — Edit ledger source without losing document context
 
 **Requirement.** The editor MUST provide Beancount syntax, diagnostics,
 completion, search, and revision-aware save behavior while preserving undo,
 selection, and non-directive document markup.
+The Editor page MUST identify its file beside the shell history controls and
+place its icon-only Save action in the page toolbar.
 
 ### Acceptance details
 
 - Conflicting revisions are surfaced rather than overwritten silently.
-- Embedded editor controls retain native keyboard and pointer behavior.
+- Each account has the same directly clickable pencil-in-a-square icon as the Editor navigation item, with an unobstructed target that preserves the editor line height.
 - Save and reload preserve canonical source semantics.
+- Host editors can use Studio’s ruler, pickers, and completion with the shared CodeMirror runtime and register icon-only Format and Go To Line commands before their revision-aware Save action in the toolbar.
 
 ## BC-APP-003 — Present accounting tables and reports accessibly
 
 **Requirement.** Journal, account, query, transaction, and report views MUST
 render their accounting data with usable sorting, filtering, pagination,
-selection, and responsive containment.
+selection, and responsive containment. Account chart and Area Map tooltips
+MUST have an opaque surface using the active theme. Manage Merchants MUST
+use the shared Select for page size, and the rule actions menu MUST retain
+compact icon sizing in embedded hosts. The Review transaction body MUST use the
+theme background used by other tables.
 
 ### Acceptance details
 
@@ -42,6 +55,15 @@ selection, and responsive containment.
 **Requirement.** Structured forms MUST use public Design Core forms and shared
 Studio controls, with one aligned label/value grid per scope and portable
 account identity rendered consistently across forms, tables, and editors.
+Host-managed credentials MUST show connection status in connection cards,
+advanced forms, and Brandfetch settings. Hosts that accept credential writes
+MUST present the stored state as fixed dots in a full-width input-style field with a
+trailing key action with a pencil-in-a-square icon. The action replaces the mask with a blank password
+input beside a button group with visible separators between Show or Hide, Save,
+and Cancel. The trailing action and editing buttons MUST share the same styling,
+fill the field height, and reach its trailing edge, with square corners where
+the first button meets the field content. Show reveals only
+the draft and each new edit starts masked.
 
 ### Acceptance details
 

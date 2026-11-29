@@ -111,6 +111,7 @@ export interface BeancountControllerActions {
     path: string,
     contents: string,
     expectedRevision?: string,
+    options?: { reportStatus?: boolean },
   ): Promise<void>;
   refresh(): Promise<void>;
   retry(): Promise<void>;

@@ -504,7 +504,7 @@
                     </Button>
                   {/snippet}
                 </DropdownMenu.Trigger>
-                <DropdownMenu.Content align="end">
+                <DropdownMenu.Content align="end" data-beancount-portal>
                   <DropdownMenu.Item onSelect={() => openEdit(rule)}>
                     <Pencil class="size-3.5" aria-hidden="true" />
                     Edit
@@ -624,7 +624,7 @@
 
 {#if project}
   <Dialog.Root bind:open={applyOpen}>
-    <Dialog.Content class="sm:max-w-xl">
+    <Dialog.Content data-beancount-portal class="sm:max-w-xl">
       <Dialog.Header>
         <Dialog.Title>Run rules</Dialog.Title>
         <Dialog.Description>

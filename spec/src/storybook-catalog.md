@@ -4,7 +4,7 @@
 
 **Requirement.** `packages/ui` MUST own the sole active Storybook catalog and
 MUST use disposable in-memory projects and deterministic services for
-application stories.
+application stories. Archive-backed previews may reuse the same synthetic Bank Sync service with an isolated vault and revision-checked writes.
 
 ### Acceptance details
 
@@ -43,10 +43,20 @@ in the same order.
 
 **Requirement.** Catalog validation MUST cover public story documentation,
 component inventory, interactions, accessibility, responsive containment,
-themes, and the production build without requiring screenshot baselines.
+themes, and the production build without requiring screenshot baselines. Ingestion stories
+MUST exercise the Sources toolbar, bundled bank marks, merchant page size, and rule action menu.
+The fixture service awaits the host’s credential availability and save operations before returning settings, starting sync, or acknowledging a key update.
+
+The fixture service can validate host-managed configuration against a scoped
+list of credential references and exercise the fixed key mask, grouped draft
+visibility controls, flush action geometry in both field states, and write-only rotation in an embedded preview.
+Navigation checks verify the Settings button placement, icon centering, visible
+hover feedback, and return destination. Review checks cover row-wide hover
+feedback at either button and the transaction body surface.
 
 ### Acceptance details
 
 - Each public story family has substantive Docs content.
-- Browser checks exercise keyboard and pointer behavior.
+- Browser checks exercise keyboard and pointer behavior, including whether the inline editor controls receive pointer hits.
+- Browser checks exercise tooltip surfaces across color modes.
 - Passing automation does not claim human visual approval.

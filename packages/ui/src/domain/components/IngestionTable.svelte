@@ -1528,7 +1528,7 @@
 
         {#if !dateGroups.length}
           <div
-            class="rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground"
+            class="rounded-2xl border bg-background p-8 text-center text-sm text-muted-foreground"
           >
             {#if activeSearch}
               No proposals match this search.
@@ -1611,7 +1611,7 @@
               {#if expanded}
                 <div
                   id={summaryId}
-                  class="mx-1 mb-1 overflow-hidden rounded-xl border bg-card shadow-sm"
+                  class="mx-1 mb-1 overflow-hidden rounded-xl border bg-background shadow-sm"
                 >
                   {#each group.rows as row, index (row.key)}
                     {@const logo = merchantLogo(row.proposal)}

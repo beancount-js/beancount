@@ -30,8 +30,8 @@ an owning canonical specification chapter in the same change.
 
 ### Acceptance details
 
-- Product paths map to their respective owning chapters.
-- Package graph and catalog inventory changes update architecture and governance requirements.
+- Product paths map to their owning chapters, including the Studio shell, sidebar interaction states, review table surfaces, editor commands, ingestion controls and bank marks, host credential actions and layout, and chart tooltips.
+- Package graph, archive build, public entry point, and inventory changes update architecture and governance requirements, including changes to the host-facing Studio shell and private catalog fixture entry points and their asynchronous host credential operations.
 - Tests, fixtures, generated output, dependencies, and MDX mirrors are excluded.
 - Repository guidance requires requirement search, the spec-validator skill, and focused gates.
 
@@ -60,3 +60,19 @@ require pull requests and both up-to-date checks while allowing solo maintenance
 - CI uses Node 24, mdBook 0.5.4, and a frozen pnpm installation.
 - Branch protection requires zero human approvals and blocks force-push/deletion.
 - Verification records the protected contexts and a successful hosted run.
+
+## BC-GOV-006 — Publish the portable package graph with trusted provenance
+
+**Requirement.** The repository MUST release the archive-qualified Studio
+package closure through Changesets and npm trusted publishing from the public
+GitHub repository. Publication MUST use the `npm-production` environment,
+short-lived OIDC credentials, npm provenance, public access, and an exact
+repository URL for every package. The workflow MUST verify every published
+name, version, and integrity receipt before succeeding.
+
+### Acceptance details
+
+- The release workflow opens a version pull request when changesets exist.
+- Publication runs only after successful default-branch CI and an explicit repository approval variable.
+- `@beancount-js/app` and `@beancount-js/cli` remain private hosts.
+- Initial package creation and trusted-publisher setup remain explicit, auditable maintainer operations.

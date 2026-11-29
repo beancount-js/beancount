@@ -1,8 +1,66 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
-  import { expect, userEvent, waitFor, within } from "storybook/test";
+  import {
+    expect,
+    fireEvent,
+    userEvent,
+    waitFor,
+    within,
+  } from "storybook/test";
   import BeancountApplication from "../src/components/application/BeancountApplication.svelte";
   import ApplicationHarness from "./ApplicationHarness.svelte";
+  async function checkChartTooltips(canvasElement: HTMLElement) {
+    const canvas = within(canvasElement);
+    const balance = await canvas.findByRole("tabpanel", {
+      name: "Account Balance",
+    });
+    const probe = document.createElement("span");
+    probe.style.backgroundColor = "var(--popover)";
+    document.body.append(probe);
+    const expectedBackground = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const context = document.createElement("canvas").getContext("2d")!;
+    context.fillStyle = expectedBackground;
+    context.fillRect(0, 0, 1, 1);
+    expect(context.getImageData(0, 0, 1, 1).data[3]).toBe(255);
+
+    async function hoverChart(target: SVGElement) {
+      const { x, y, width, height } = target.getBoundingClientRect();
+      await fireEvent.mouseEnter(target);
+      await fireEvent.mouseMove(target, {
+        clientX: x + width / 2,
+        clientY: y + height / 2,
+      });
+      const tooltip = document.querySelector<HTMLElement>(
+        "[data-chart-tooltip]",
+      )!;
+      await expect(tooltip).toBeVisible();
+      expect(tooltip.textContent).toContain("GBP");
+      expect(getComputedStyle(tooltip).backgroundColor).toBe(
+        expectedBackground,
+      );
+    }
+
+    const point = await waitFor(() => {
+      const point = balance.querySelector<SVGCircleElement>("svg circle");
+      expect(point).toBeVisible();
+      return point!;
+    });
+    await hoverChart(point);
+    await userEvent.click(
+      within(balance).getByRole("tab", { name: "Area Map" }),
+    );
+    await hoverChart(balance.querySelector<SVGPathElement>("svg .area path")!);
+
+    await userEvent.click(canvas.getByRole("tab", { name: "Assets" }));
+    const treemap = canvas.getByRole("tabpanel", { name: "Assets" });
+    const tile = await waitFor(() => {
+      const tile = treemap.querySelector<SVGGElement>("svg > g:has(> rect)");
+      expect(tile).toBeVisible();
+      return tile!;
+    });
+    await hoverChart(tile);
+  }
   const { Story } = defineMeta({
     title: "Beancount/Application",
     component: BeancountApplication,
@@ -151,4 +209,24 @@
 </Story>
 <Story name="Mobile">
   {#snippet template()}<ApplicationHarness displayMode="mobile" />{/snippet}
+</Story>
+
+<Story
+  name="Account charts in light mode"
+  globals={{ colorMode: "light" }}
+  play={({ canvasElement }) => checkChartTooltips(canvasElement)}
+>
+  {#snippet template()}<ApplicationHarness
+      initialRoute="/account/Assets"
+    />{/snippet}
+</Story>
+
+<Story
+  name="Account charts in dark mode"
+  globals={{ colorMode: "dark" }}
+  play={({ canvasElement }) => checkChartTooltips(canvasElement)}
+>
+  {#snippet template()}<ApplicationHarness
+      initialRoute="/account/Assets"
+    />{/snippet}
 </Story>

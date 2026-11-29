@@ -15,9 +15,18 @@ import type {
   MerchantReviewCluster,
   IngestionReviewLedgerSnapshot,
 } from "@beancount-js/server";
-import type { IngestionConfigResponse } from "../../src/domain/ingestion/types";
+import type {
+  IngestionConfigResponse,
+  IngestionCredentialOption,
+  IngestionCredentialTarget,
+} from "../../src/domain/ingestion/types";
+import { sourceSecretRef } from "../../src/domain/ingestion/connectors";
 import type { ReconciliationReviewResponse } from "../../src/domain/lib/reconciliation-review-response";
-import { exampleIngestionConfig } from "../../src/domain/ingestion/source-form";
+import {
+  exampleIngestionConfig,
+  managedCredentialIssues,
+  withSourceSecretRef,
+} from "../../src/domain/ingestion/source-form";
 import { NOW } from "../fixtures/project";
 import exampleBankLogoUrl from "../assets/example-bank-logo.svg?url";
 import fixtureProviderLogoUrl from "../assets/fixture-provider-logo.svg?url";
@@ -27,6 +36,7 @@ type SaveFile = (
   path: string,
   contents: string,
   expectedRevision?: string,
+  signal?: AbortSignal,
 ) => Promise<ProjectSnapshot>;
 function summary(
   proposals: readonly ImportProposal[],
@@ -44,9 +54,26 @@ function summary(
     excluded: count("excluded"),
   };
 }
+type FixtureCredentials = {
+  initialReferences: { bank: string; provider: string; brandfetch: string };
+  listCredentials(
+    projectId: string,
+  ): IngestionCredentialOption[] | Promise<IngestionCredentialOption[]>;
+  referenceFor?(target: IngestionCredentialTarget): string;
+  storeCredential?(
+    projectId: string,
+    target: IngestionCredentialTarget,
+    secret: string,
+  ): IngestionCredentialOption | Promise<IngestionCredentialOption>;
+};
+
 export function createApplicationServices(
-  read: (id: string) => ProjectSnapshot,
+  read: (
+    id: string,
+    signal?: AbortSignal,
+  ) => ProjectSnapshot | Promise<ProjectSnapshot>,
   save: SaveFile,
+  credentials?: FixtureCredentials,
 ) {
   const states = new Map<string, ReturnType<typeof seed>>();
   function seed() {
@@ -90,6 +117,13 @@ export function createApplicationServices(
       credentialAvailable: true,
       rules: [],
     });
+    if (credentials) {
+      const { bank, provider, brandfetch } = credentials.initialReferences;
+      config.sources = config.sources.map((source) =>
+        withSourceSecretRef(source, source.id === "bank" ? bank : provider),
+      );
+      config.brandfetch = { enabled: false, clientId: brandfetch };
+    }
     const proposals: ImportProposal[] = [
       {
         id: "proposal-coffee",
@@ -388,7 +422,6 @@ export function createApplicationServices(
     };
   }
   function state(id: string) {
-    read(id);
     let value = states.get(id);
     if (!value) {
       value = seed();
@@ -453,6 +486,8 @@ export function createApplicationServices(
       const url = new URL(input, "http://fixture.invalid");
       const parts = url.pathname.split("/").map(decodeURIComponent);
       const id = parts[3]!;
+      const project = await read(id, init.signal ?? undefined);
+      init.signal?.throwIfAborted();
       const data = state(id);
       const kind = parts[4];
       const path = parts.slice(5);
@@ -563,8 +598,69 @@ export function createApplicationServices(
           { error: "Unsupported fixture service" },
           { status: 404 },
         );
+      if (
+        path.length === 1 &&
+        path[0] === "credentials" &&
+        method === "POST" &&
+        credentials?.storeCredential
+      ) {
+        const { target, secret } = body ?? {};
+        const credentialTarget: IngestionCredentialTarget | undefined =
+          target?.brandfetch === true
+            ? { brandfetch: true }
+            : typeof target?.sourceId === "string" &&
+                /^[a-zA-Z0-9_-]+$/.test(target.sourceId)
+              ? { sourceId: target.sourceId }
+              : undefined;
+        if (!credentialTarget || typeof secret !== "string" || !secret.trim()) {
+          return Response.json(
+            { error: "Enter a key value for this connection." },
+            { status: 400 },
+          );
+        }
+        try {
+          return Response.json(
+            await credentials.storeCredential(id, credentialTarget, secret),
+            { status: 201 },
+          );
+        } catch {
+          return Response.json(
+            { error: "Could not save the secret." },
+            { status: 400 },
+          );
+        }
+      }
       if (!path.length) {
-        if (method === "PUT")
+        const credentialOptions = await credentials?.listCredentials(id);
+        if (method === "PUT") {
+          const refFor = credentials?.referenceFor;
+          const belongsTo = (
+            ref: string | undefined,
+            target: IngestionCredentialTarget,
+          ) => !refFor || !ref || refFor(target) === ref;
+          if (
+            credentialOptions &&
+            (!Array.isArray(body.sources) ||
+              managedCredentialIssues(body, credentialOptions).length > 0 ||
+              !belongsTo(body.brandfetch?.clientId, { brandfetch: true }) ||
+              body.sources.some(
+                (source: IngestionConfigResponse["sources"][number]) =>
+                  !belongsTo(source.api?.secretRef, { sourceId: source.id }) ||
+                  !belongsTo(
+                    (source.config as { secretRef?: string } | undefined)
+                      ?.secretRef,
+                    { sourceId: source.id },
+                  ) ||
+                  !belongsTo(source.merchantEnrichment?.brandfetch?.clientId, {
+                    brandfetch: true,
+                  }),
+              ))
+          ) {
+            return Response.json(
+              { error: "Use the Lapis reference assigned to this connection." },
+              { status: 400 },
+            );
+          }
           data.config = {
             ...body,
             accounts: data.config.accounts,
@@ -576,15 +672,52 @@ export function createApplicationServices(
               }),
             ),
           };
-        return Response.json(data.config);
+        }
+        if (!credentialOptions) return Response.json(data.config);
+        const available = new Set(credentialOptions.map(({ value }) => value));
+        const brandReference = data.config.brandfetch?.clientId;
+        return Response.json({
+          ...data.config,
+          credentialOptions,
+          credentialStorage: credentials?.storeCredential
+            ? "session"
+            : undefined,
+          brandCredentialAvailable: available.has(brandReference ?? ""),
+          sources: data.config.sources.map((source) => ({
+            ...source,
+            credentialAvailable: available.has(sourceSecretRef(source) ?? ""),
+            merchantCredentialAvailable: available.has(
+              brandReference ??
+                source.merchantEnrichment?.brandfetch?.clientId ??
+                "",
+            ),
+          })),
+        });
       }
       if (path[0] === "review-ledger") return Response.json(reviewLedger(id));
       if (path[0] === "sync") {
         if (method === "POST") {
+          const sourceId = body.sourceId || "bank";
+          if (credentials) {
+            const connection = data.config.sources.find(
+              ({ id }) => id === sourceId,
+            );
+            const reference = connection && sourceSecretRef(connection);
+            if (
+              !(await credentials.listCredentials(id)).some(
+                ({ value }) => value === reference,
+              )
+            ) {
+              return Response.json(
+                { error: "Set the key for this connection before syncing." },
+                { status: 400 },
+              );
+            }
+          }
           const job: IngestionSyncJob = {
             id: `sync-${++data.sequence}`,
             projectId: id,
-            sourceId: body.sourceId || "bank",
+            sourceId,
             kind: body.mode ?? "sync",
             status: "running",
             startedAt: NOW,
@@ -659,7 +792,7 @@ export function createApplicationServices(
             createdProfiles: 0,
             patchedTransactions: 0,
             skipped: 0,
-            snapshot: read(id),
+            snapshot: project,
           });
         if (!path[1]) {
           if (method === "POST") {
@@ -769,7 +902,6 @@ export function createApplicationServices(
               { error: "Only categorised ready proposals can be accepted" },
               { status: 400 },
             );
-          const project = read(id);
           const destination =
             data.config.sources.find((source) => source.id === run.sourceId)
               ?.destinationPath ?? project.project.entryFile;
@@ -786,6 +918,7 @@ export function createApplicationServices(
             destination,
             contents,
             body.expectedRevision,
+            init.signal ?? undefined,
           );
           const ledgerRevision = snapshot.revisions.find(
             (rev) => rev.path === destination,

@@ -100,7 +100,9 @@ function hasMultipleNumbers(node: SyntaxNode) {
 class MathExprView implements PluginValue {
   mathDecorations: Array<Range<Decoration>> = [];
 
-  constructor(readonly view: EditorView) {}
+  constructor(readonly view: EditorView) {
+    this.refresh();
+  }
 
   private numberExpression(node: SyntaxNode): NumberExpression {
     const number = node.getChild("Number");
@@ -127,25 +129,33 @@ class MathExprView implements PluginValue {
   }
 
   update(update: ViewUpdate) {
-    if (update.docChanged || update.viewportChanged) {
-      this.mathDecorations = [];
-      syntaxTree(update.state)
-        .cursor()
-        .iterate((node) => {
-          if (
-            node.name === "NumberExpr" &&
-            node.node.parent?.name !== "NumberExpr" &&
-            hasMultipleNumbers(node.node)
-          ) {
-            const text = update.state.sliceDoc(node.from, node.to);
-            const expr = this.numberExpression(node.node);
-            const widget = Decoration.widget({
-              widget: new MathTag({ from: node.from, to: node.to, expr, text }),
-            });
-            this.mathDecorations.push(widget.range(node.from));
-          }
-        });
+    if (
+      update.docChanged ||
+      syntaxTree(update.startState) !== syntaxTree(update.state)
+    ) {
+      this.refresh();
     }
+  }
+
+  private refresh() {
+    const { state } = this.view;
+    this.mathDecorations = [];
+    syntaxTree(state)
+      .cursor()
+      .iterate((node) => {
+        if (
+          node.name === "NumberExpr" &&
+          node.node.parent?.name !== "NumberExpr" &&
+          hasMultipleNumbers(node.node)
+        ) {
+          const text = state.sliceDoc(node.from, node.to);
+          const expr = this.numberExpression(node.node);
+          const widget = Decoration.widget({
+            widget: new MathTag({ from: node.from, to: node.to, expr, text }),
+          });
+          this.mathDecorations.push(widget.range(node.from));
+        }
+      });
   }
 
   get decorations(): RangeSet<Decoration> {

@@ -7,6 +7,7 @@
   import type { MerchantIdentity } from "@beancount-js/beangulp";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import * as Alert from "@lapismd/design-core/shadcn/alert";
+  import * as Select from "@lapismd/design-core/shadcn/select";
   import * as Empty from "@lapismd/design-core/shadcn/empty";
   import { useNavigation } from "../router/router";
   import { useIngestionHeaderActions } from "../studio/ingestion-header-actions";
@@ -344,21 +345,29 @@
                   for="ingestion-merchant-manage-page-size"
                   >Records per page</label
                 >
-                <select
-                  id="ingestion-merchant-manage-page-size"
-                  class="h-8 rounded-md border bg-background px-2 text-sm"
-                  value={pageSize}
-                  onchange={(event) =>
-                    updateRoute({
-                      pageSize: (event.currentTarget as HTMLSelectElement)
-                        .value,
-                      page: "1",
-                    })}
+                <Select.Root
+                  type="single"
+                  value={String(pageSize)}
+                  onValueChange={(value) => {
+                    if (value) updateRoute({ pageSize: value, page: "1" });
+                  }}
                 >
-                  {#each PAGE_SIZES as size (size)}
-                    <option value={size}>{size}</option>
-                  {/each}
-                </select>
+                  <Select.Trigger
+                    id="ingestion-merchant-manage-page-size"
+                    class="h-8"
+                  >
+                    {pageSize}
+                  </Select.Trigger>
+                  <Select.Content data-beancount-portal aria-label="Page sizes">
+                    <Select.Group>
+                      {#each PAGE_SIZES as size (size)}
+                        <Select.Item value={String(size)} label={String(size)}>
+                          {size}
+                        </Select.Item>
+                      {/each}
+                    </Select.Group>
+                  </Select.Content>
+                </Select.Root>
               </div>
               {#if pages.length > 1}
                 <PagePagination

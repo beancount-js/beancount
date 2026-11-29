@@ -6,6 +6,8 @@
   export let categories: DashboardCategory[] = [];
   export let currency = "";
   export let formatter: (value: number, currency: string) => string;
+  export let accountHref: (account: string) => string | undefined =
+    urlForAccount;
 
   let hovered: DashboardCategory | undefined;
 
@@ -34,7 +36,7 @@
         <a
           href={arcDatum.data.account === "Other"
             ? undefined
-            : urlForAccount(arcDatum.data.account)}
+            : accountHref(arcDatum.data.account)}
           class:dimmed={Boolean(
             hovered && hovered.account !== arcDatum.data.account,
           )}

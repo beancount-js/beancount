@@ -1,6 +1,6 @@
 <script lang="ts">
   import FilterCommandPicker from "../../../../components/forms/FilterCommandPicker.svelte";
-  import AccountAvatar from "../../../../components/forms/AccountAvatar.svelte";
+  import { Edit } from "@lucide/svelte";
   import { readable } from "svelte/store";
   import { untrack } from "svelte";
   import { useContext } from "../../../context";
@@ -26,24 +26,45 @@
     nodeName: string;
     onValueChange: (value: string) => void;
   } = $props();
-  const options = $derived(Array.isArray(items) ? items : items());
   const isAccount = $derived(nodeName === "AccountName");
+  let pickerReady = $state(false);
+  const choices = $derived(
+    !isAccount || pickerReady ? (Array.isArray(items) ? items : items()) : [],
+  );
   const app = useContext();
   const controller = useBeancountController();
   const appearances = app
     ? accountAppearanceStore(app.ledgerData)
     : readable(new Map<string, AccountAppearance>());
-  const appearance = $derived(isAccount ? $appearances.get(value) : undefined);
-  let merchantLogoUrl = $state("");
+  let logos = $state(new Map<string, string>());
+  const options = $derived(
+    choices.map((option) => {
+      const appearance = isAccount ? $appearances.get(option.value) : undefined;
+      return appearance
+        ? {
+            ...option,
+            accent: appearance.color,
+            imageUrl: appearance.merchantId
+              ? logos.get(appearance.merchantId)
+              : undefined,
+          }
+        : option;
+    }),
+  );
   $effect(() => {
     const projectId = controller?.state.snapshot?.project.id;
-    const merchantId = appearance?.merchantId;
-    merchantLogoUrl = "";
+    logos = new Map();
     let current = true;
-    if (controller && projectId && merchantId)
+    if (
+      isAccount &&
+      pickerReady &&
+      controller &&
+      projectId &&
+      [...$appearances.values()].some((appearance) => appearance.merchantId)
+    )
       untrack(() => {
-        void merchantLogosForController(controller, projectId).then((logos) => {
-          if (current) merchantLogoUrl = logos.get(merchantId) ?? "";
+        void merchantLogosForController(controller, projectId).then((next) => {
+          if (current) logos = next;
         });
       });
     return () => {
@@ -56,21 +77,18 @@
   class={klass}
   class:cm-inline-account={isAccount}
   data-inline-account={isAccount ? value : undefined}
+  role="presentation"
+  onfocusin={() => (pickerReady = true)}
+  onpointerdown={() => (pickerReady = true)}
 >
   {#if isAccount}
-    <span class="cm-inline-account__avatar">
-      <AccountAvatar
-        account={value}
-        color={appearance?.color}
-        icon={appearance?.icon}
-        {merchantLogoUrl}
-        size="sm"
-      />
+    <span class="cm-inline-account__pencil" aria-hidden="true">
+      <Edit size={12} />
     </span>
   {/if}
   <FilterCommandPicker
     label="Account"
-    ariaLabel="Account"
+    ariaLabel={isAccount ? "Edit account" : "Account"}
     {options}
     {value}
     allowCustom
@@ -79,52 +97,59 @@
 </span>
 
 <style>
-  /* Keep the source columns and line height stable while exposing a measurable target. */
+  /* Reuse posting whitespace and reserve any extra width the button needs. */
   :global(.cm-account-combo-host[data-node-name="AccountName"]) {
+    --inline-account-target: 1.5rem;
+    position: relative;
+    z-index: 1;
     display: inline-flex;
-    width: 1rem;
-    margin-left: 0.1rem;
-    margin-right: -1.1rem;
+    width: var(--inline-account-target);
+    margin-inline-start: 0.125rem;
+    margin-inline-end: calc(
+      -1 * min(var(--inline-account-gap), var(--inline-account-target) +
+            0.125rem)
+    );
     vertical-align: middle;
   }
   .cm-inline-account {
     position: relative;
     display: inline-flex;
-    width: 1rem;
+    width: var(--inline-account-target);
     height: 1rem;
   }
-  .cm-inline-account__avatar {
+  .cm-inline-account__pencil {
     position: absolute;
+    display: grid;
+    place-items: center;
+    z-index: 1;
     inset: 0;
+    color: var(--muted-foreground);
     pointer-events: none;
   }
-  .cm-inline-account :global(.beancount-account-avatar[data-size="sm"]) {
-    width: 1rem;
-    height: 1rem;
-    font-size: 0.625rem;
-    vertical-align: top;
-  }
-  .cm-inline-account
-    :global(
-      .beancount-account-avatar[data-size="sm"] .beancount-account-avatar__icon
-    ) {
-    width: 0.75rem;
-    height: 0.75rem;
-  }
   .cm-inline-account :global(.ui-filter-command-picker__trigger) {
-    width: 1rem;
-    height: 1rem;
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    width: var(--inline-account-target);
+    height: var(--inline-account-target);
     min-height: 0;
     padding: 0;
     border: 0;
+    border-radius: 0.25rem;
     background: transparent;
     box-shadow: none;
+  }
+  .cm-inline-account :global(.ui-filter-command-picker__trigger:hover) {
+    background: var(--accent);
   }
   .cm-inline-account :global(.ui-filter-command-picker__trigger:focus-visible) {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
   .cm-inline-account :global(.ui-filter-command-picker__label),
+  .cm-inline-account :global(.ui-filter-command-picker__image),
+  .cm-inline-account :global(.ui-filter-command-picker__swatch),
   .cm-inline-account :global(.ui-filter-command-picker__trigger > svg) {
     display: none;
   }

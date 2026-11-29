@@ -1,6 +1,10 @@
 <script lang="ts">
   import FilterCommandPicker from "../../components/forms/FilterCommandPicker.svelte";
 
+  import ManagedSecretField from "./form/ManagedSecretField.svelte";
+  import type { SourceFormContext } from "../ingestion/source-form-config";
+  import { withSourceSecretRef } from "../ingestion/source-form";
+
   import { ArrowRight } from "@lucide/svelte";
   import { ChevronDown } from "@lucide/svelte";
   import { RefreshCw } from "@lucide/svelte";
@@ -9,6 +13,8 @@
   import { Badge } from "@lapismd/design-core/shadcn/badge";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import { Input } from "@lapismd/design-core/shadcn/input";
+  import monzoLogo from "../ingestion/assets/monzo.svg?url";
+  import starlingLogo from "../ingestion/assets/starling.png?url";
   import {
     isConnectorSource,
     isGroupedSource,
@@ -36,6 +42,9 @@
     sources,
     samples = [],
     envKeys = [],
+    credentialOptions,
+    credentialStorage,
+    storeCredential,
     connectionStatuses = {},
     merchantsById = {},
     onChange,
@@ -48,6 +57,9 @@
     sources: EditableIngestionSource[];
     samples?: IngestionSample[];
     envKeys?: string[];
+    credentialOptions?: SourceFormContext["credentialOptions"];
+    credentialStorage?: SourceFormContext["credentialStorage"];
+    storeCredential?: SourceFormContext["storeCredential"];
     connectionStatuses?: Record<
       string,
       {
@@ -79,6 +91,10 @@
   const availableSamples = $derived(
     availableIngestionSamples(sources, samples),
   );
+  const connectorLogos = new Map([
+    ["monzo", monzoLogo],
+    ["starling", starlingLogo],
+  ]);
 
   let openById = $state<Record<string, boolean>>({});
   let failedMerchantLogoIds = $state(new Set<string>());
@@ -112,7 +128,7 @@
 
   function withApi(
     source: EditableIngestionSource,
-    patch: Partial<{ endpoint: string; baseUrl: string; secretRef: string }>,
+    patch: Partial<{ endpoint: string; baseUrl: string }>,
   ): EditableIngestionSource {
     return {
       ...source,
@@ -125,12 +141,7 @@
     source: EditableIngestionSource,
     secretRef: string,
   ) {
-    onChange(
-      index,
-      isConnectorSource(source)
-        ? withConfig(source, { secretRef })
-        : withApi(source, { secretRef }),
-    );
+    onChange(index, withSourceSecretRef(source, secretRef));
   }
 
   function updateEndpoint(
@@ -217,6 +228,7 @@
       {@const grouped = isGroupedSource(source)}
       {@const status = sourceStatus(source)}
       {@const merchant = merchantFor(source)}
+      {@const connectorLogo = connectorLogos.get(source.kind)}
       <article
         class="overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-sm"
         data-ingestion-connection-card
@@ -249,6 +261,12 @@
                   onerror={() => markMerchantLogoFailed(merchant.merchantId)}
                 />
               </span>
+            {:else if connectorLogo}
+              <img
+                class="size-9 shrink-0 rounded-md object-contain"
+                src={connectorLogo}
+                alt=""
+              />
             {:else}
               <span
                 class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-rose-200 text-sm font-semibold text-rose-800"
@@ -313,7 +331,7 @@
               >
                 Setup
               </p>
-              {#if customSetup}
+              {#if customSetup && !credentialOptions}
                 <div class="space-y-2 [&_p]:leading-relaxed">
                   {@html customSetup}
                 </div>
@@ -334,8 +352,12 @@
                     and create an API key.
                   </li>
                   <li>
-                    Paste your API key below (or switch to Environment and enter
-                    a variable name) and connect.
+                    {#if credentialOptions}
+                      Set or update the key stored for this connection.
+                    {:else}
+                      Paste your API key below (or switch to Environment and
+                      enter a variable name) and connect.
+                    {/if}
                   </li>
                   <li>Then head to Review imports to fetch and categorise.</li>
                 </ol>
@@ -343,64 +365,76 @@
             </div>
 
             <div class="flex flex-col gap-3">
-              <label class="flex flex-col gap-1.5">
+              <div class="flex flex-col gap-1.5">
                 <span class="text-xs font-medium text-muted-foreground"
                   >API Key</span
                 >
                 <div class="flex flex-col items-stretch gap-2">
-                  <SegmentedControl
-                    value={mode}
-                    options={["env", "inline"]}
-                    labels={{ env: "Environment", inline: "Inline" }}
-                    ariaLabel={`API Key source for ${source.name || "source"}`}
-                    onChange={(next) => {
-                      const nextMode = next as SecretMode;
-                      if (nextMode === mode) return;
-                      updateSecret(
-                        index,
-                        source,
-                        secretStoredValue(nextMode, ""),
-                      );
-                    }}
-                  />
-                  {#if mode === "env"}
-                    <FilterCommandPicker
-                      value={secretDisplayValue(secretRef)}
-                      options={envOptions}
-                      allowCustom={true}
-                      fullWidth={true}
-                      label="Environment variable"
-                      placeholder="Search project .env keys..."
-                      emptyLabel="No matching .env keys. Type a custom name."
+                  {#if credentialOptions}
+                    <ManagedSecretField
+                      value={secretRef ?? ""}
+                      options={credentialOptions}
+                      storage={credentialStorage}
+                      {storeCredential}
+                      target={{ sourceId: source.id }}
                       ariaLabel={`API Key for ${source.name || "source"}`}
-                      onChange={(next) =>
-                        updateSecret(
-                          index,
-                          source,
-                          secretStoredValue(mode, next),
-                        )}
+                      onChange={(next) => updateSecret(index, source, next)}
                     />
                   {:else}
-                    <Input
-                      type="password"
-                      autocomplete="off"
-                      spellcheck={false}
-                      aria-label={`API Key for ${source.name || "source"}`}
-                      placeholder="Paste API key"
-                      value={secretDisplayValue(secretRef)}
-                      oninput={(event) =>
+                    <SegmentedControl
+                      value={mode}
+                      options={["env", "inline"]}
+                      labels={{ env: "Environment", inline: "Inline" }}
+                      ariaLabel={`API Key source for ${source.name || "source"}`}
+                      onChange={(next) => {
+                        const nextMode = next as SecretMode;
+                        if (nextMode === mode) return;
                         updateSecret(
                           index,
                           source,
-                          secretStoredValue(
-                            mode,
-                            (event.currentTarget as HTMLInputElement).value,
-                          ),
-                        )}
+                          secretStoredValue(nextMode, ""),
+                        );
+                      }}
                     />
+                    {#if mode === "env"}
+                      <FilterCommandPicker
+                        value={secretDisplayValue(secretRef)}
+                        options={envOptions}
+                        allowCustom={true}
+                        fullWidth={true}
+                        label="Environment variable"
+                        placeholder="Search project .env keys..."
+                        emptyLabel="No matching .env keys. Type a custom name."
+                        ariaLabel={`API Key for ${source.name || "source"}`}
+                        onChange={(next) =>
+                          updateSecret(
+                            index,
+                            source,
+                            secretStoredValue(mode, next),
+                          )}
+                      />
+                    {:else}
+                      <Input
+                        type="password"
+                        autocomplete="off"
+                        spellcheck={false}
+                        aria-label={`API Key for ${source.name || "source"}`}
+                        placeholder="Paste API key"
+                        value={secretDisplayValue(secretRef)}
+                        oninput={(event) =>
+                          updateSecret(
+                            index,
+                            source,
+                            secretStoredValue(
+                              mode,
+                              (event.currentTarget as HTMLInputElement).value,
+                            ),
+                          )}
+                      />
+                    {/if}
                   {/if}
                 </div>
-              </label>
+              </div>
 
               {#if grouped}
                 <label class="flex flex-col gap-1.5">
@@ -506,18 +540,27 @@
       </p>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {#each availableSamples as sample (sample.id)}
+          {@const connectorLogo = connectorLogos.get(sample.template.kind)}
           <article
             class="flex min-h-44 flex-col gap-3 rounded-xl border border-border bg-background p-4 text-foreground shadow-sm transition-colors hover:border-foreground/20 hover:bg-muted/40 hover:shadow-md"
             data-ingestion-sample-card
             data-ingestion-surface
           >
             <div class="flex items-start gap-3">
-              <div
-                class="grid size-9 shrink-0 place-items-center rounded-md text-xs font-semibold text-primary-foreground {sample.accentClass}"
-                aria-hidden="true"
-              >
-                {sample.initials}
-              </div>
+              {#if connectorLogo}
+                <img
+                  class="size-9 shrink-0 rounded-md object-contain"
+                  src={connectorLogo}
+                  alt=""
+                />
+              {:else}
+                <div
+                  class="grid size-9 shrink-0 place-items-center rounded-md text-xs font-semibold text-primary-foreground {sample.accentClass}"
+                  aria-hidden="true"
+                >
+                  {sample.initials}
+                </div>
+              {/if}
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="text-sm font-semibold">{sample.name}</h3>

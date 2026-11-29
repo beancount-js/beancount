@@ -24,6 +24,9 @@
   import * as ScrollArea from "@lapismd/design-core/shadcn/scroll-area";
   import * as ToggleGroup from "@lapismd/design-core/shadcn/toggle-group";
 
+  export let accountHref: (account: string) => string | undefined =
+    urlForAccount;
+
   const { ledgerData, ledgerOptions, conversion, operatingCurrency } =
     useContext();
   const ctx = useCtx();
@@ -233,6 +236,7 @@
         eyebrow={dashboardPeriodLabels[period]}
       >
         <DashboardFlow
+          {accountHref}
           inflows={dashboard.inflows}
           outflows={dashboard.outflows}
           currency={dashboard.currency}
@@ -249,6 +253,7 @@
           class="grid divide-y divide-border/80 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.2fr)] lg:divide-x lg:divide-y-0"
         >
           <DashboardDonut
+            {accountHref}
             categories={dashboard.expenseCategories}
             currency={dashboard.currency}
             formatter={$ctx.amount}
@@ -273,7 +278,7 @@
                   <a
                     href={category.account === "Other"
                       ? undefined
-                      : urlForAccount(category.account)}
+                      : accountHref(category.account)}
                     class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-md px-2 py-2.5 text-sm transition-colors hover:bg-muted/65 lg:grid-cols-[minmax(0,1fr)_5.5rem_9rem] lg:gap-4"
                     data-dashboard-outflow-row
                   >
@@ -322,21 +327,21 @@
         <div class="grid gap-8 p-4 sm:p-6">
           <DashboardTreeTable
             title="Assets"
-            href={urlForAccount($ledgerOptions.beancount.name_assets)}
+            href={accountHref($ledgerOptions.beancount.name_assets)}
             tree={dashboard.assets}
             currency={dashboard.currency}
             formatter={$ctx.amount}
           />
           <DashboardTreeTable
             title="Liabilities"
-            href={urlForAccount($ledgerOptions.beancount.name_liabilities)}
+            href={accountHref($ledgerOptions.beancount.name_liabilities)}
             tree={dashboard.liabilities}
             currency={dashboard.currency}
             formatter={$ctx.amount}
           />
           <DashboardTreeTable
             title="Equity"
-            href={urlForAccount($ledgerOptions.beancount.name_equity)}
+            href={accountHref($ledgerOptions.beancount.name_equity)}
             tree={dashboard.equity}
             currency={dashboard.currency}
             formatter={$ctx.amount}

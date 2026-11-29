@@ -24,7 +24,7 @@
     X,
   } from "@lucide/svelte";
   import { Query } from "@beancount-js/beancount";
-  import { untrack } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import { FilterCommandPicker, FormField } from "../forms";
   import { accountPickerOption } from "../forms/account-avatar";
   import type { BeancountController, WorkspaceView } from "../../controller";
@@ -53,7 +53,14 @@
   let {
     controller,
     onNavigate,
-  }: { controller: BeancountController; onNavigate: () => void } = $props();
+    settingsAction,
+    label = "Ledger",
+  }: {
+    controller: BeancountController;
+    onNavigate: () => void;
+    settingsAction: Snippet;
+    label?: string;
+  } = $props();
   const { ledgerSource } = untrack(() => controller.presentation);
   const { reviewLedger } = untrack(() => controller.workspace);
   const sidebar = $derived(controller.state.sidebar);
@@ -239,7 +246,7 @@
 
 <div
   role="navigation"
-  aria-label={sidebar.settings ? "Ledger settings" : "Ledger reports"}
+  aria-label={sidebar.settings ? `${label} settings` : `${label} reports`}
   class="flex min-h-0 flex-1 flex-col gap-3"
 >
   {#if sidebar.settings}
@@ -247,17 +254,20 @@
       class="flex min-h-0 flex-1 flex-col gap-3"
       data-ledger-settings-sidebar
     >
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        class="h-8 w-full justify-start gap-2 px-2 text-left text-muted-foreground hover:bg-background hover:text-sidebar-foreground"
-        aria-label="Back to ledger navigation"
-        onclick={closeLedgerSettings}
-      >
-        <ArrowLeft data-icon="inline-start" />
-        <span class="text-xs font-medium">Back</span>
-      </Button>
+      <div class="flex items-center gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          class="h-8 min-w-0 flex-1 justify-start gap-2 px-2 text-left text-muted-foreground hover:bg-background hover:text-sidebar-foreground"
+          aria-label="Back to ledger navigation"
+          onclick={closeLedgerSettings}
+        >
+          <ArrowLeft data-icon="inline-start" />
+          <span class="text-xs font-medium">Back</span>
+        </Button>
+        {@render settingsAction()}
+      </div>
 
       <div class="flex min-h-0 flex-1 flex-col gap-1">
         <Button
@@ -368,15 +378,16 @@
                 <div class="flex flex-col gap-1">
                   <div
                     class={cn(
-                      "flex items-center rounded-md",
+                      "flex items-center rounded-md transition-colors",
                       isLedgerSettingActive("/records", activeViewPath) ||
                         isLedgerSettingActive(
                           "/import/merchants",
                           activeViewPath,
                         )
-                        ? "border border-sidebar-border bg-background text-sidebar-accent-foreground shadow-sm"
-                        : "text-muted-foreground",
+                        ? "border border-sidebar-border bg-background text-sidebar-accent-foreground shadow-sm hover:bg-background"
+                        : "text-muted-foreground hover:bg-background hover:text-sidebar-foreground",
                     )}
+                    data-settings-group="review"
                   >
                     <Button
                       type="button"
@@ -1198,14 +1209,8 @@
     justify-content: flex-start;
     font-size: 0.75rem;
   }
-  :global(
-      [data-ledger-settings-sidebar] [data-settings-group="import"] > button
-    ),
-  :global(
-      [data-ledger-settings-sidebar]
-        [data-settings-group="import"]
-        > button:hover
-    ) {
+  :global([data-ledger-settings-sidebar] [data-settings-group] > button),
+  :global([data-ledger-settings-sidebar] [data-settings-group] > button:hover) {
     background: transparent !important;
     color: inherit !important;
     box-shadow: none !important;

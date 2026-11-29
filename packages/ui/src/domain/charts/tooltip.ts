@@ -8,7 +8,6 @@ let tooltipOwners = 0;
 const tooltip = (): HTMLDivElement => {
   if (tooltipElement === null) {
     tooltipElement = document.createElement("div");
-    tooltipElement.className = "tooltip font-mono";
     tooltipElement.dataset.chartTooltip = "";
     tooltipElement.style.position = "fixed";
     tooltipElement.style.pointerEvents = "none";
@@ -42,8 +41,7 @@ export const domHelpers = {
   br: (): HTMLBRElement => document.createElement("br"),
   /** Create a <em> element with the given content. */
   em: (content: string): HTMLElement => {
-    const em = document.createElement("span");
-    em.className = "opacity-50";
+    const em = document.createElement("em");
     em.textContent = content;
     return em;
   },

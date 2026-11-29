@@ -1,7 +1,6 @@
 {
   "name": "@beancount-js/web",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -9,5 +8,21 @@
   "dependencies": {
     "@beancount-js/parser": "workspace:*",
     "@beancount-js/workspace": "workspace:*"
-  }
+  },
+  "license": "GPL-2.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beancount-js/beancount.git",
+    "directory": "packages/web"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "!src/**/*.spec.*",
+    "!src/**/*.test.*",
+    "!src/**/__tests__/**"
+  ]
 }

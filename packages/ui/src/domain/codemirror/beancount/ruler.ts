@@ -36,9 +36,14 @@ export const rulerPlugin = (
   destroy(): void;
 }> =>
   ViewPlugin.define((view) => {
-    const ruler = view.dom.appendChild(document.createElement("div"));
+    const ruler = view.dom.appendChild(
+      view.dom.ownerDocument.createElement("div"),
+    );
+    ruler.className = "cm-beancount-ruler";
     ruler.style.position = "absolute";
-    ruler.style.borderRight = "1px dotted var(--code-comment)";
+    ruler.style.insetBlockStart = "0";
+    ruler.style.borderRight =
+      "1px dotted var(--code-comment, var(--muted-foreground))";
     ruler.style.height = "100%";
     ruler.style.opacity = "0.5";
     ruler.style.pointerEvents = "none";
@@ -64,7 +69,12 @@ export const rulerPlugin = (
 
     return {
       update(update) {
-        if (update.viewportChanged || update.geometryChanged) {
+        if (
+          update.docChanged ||
+          update.viewportChanged ||
+          update.geometryChanged ||
+          syntaxTree(update.startState) !== syntaxTree(update.state)
+        ) {
           view.requestMeasure({ read: updatePosition });
         }
       },

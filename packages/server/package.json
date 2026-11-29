@@ -1,7 +1,6 @@
 {
   "name": "@beancount-js/server",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -24,5 +23,21 @@
     "@types/node": "^20.17.7",
     "typescript": "^5.7.2",
     "vitest": "^2.1.5"
-  }
+  },
+  "license": "GPL-2.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beancount-js/beancount.git",
+    "directory": "packages/server"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "!src/**/*.spec.*",
+    "!src/**/*.test.*",
+    "!src/**/__tests__/**"
+  ]
 }

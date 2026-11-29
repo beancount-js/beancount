@@ -99,17 +99,20 @@ export function createBeancountController(
   async function operate<T>(
     action: (signal: AbortSignal) => Promise<T>,
     accept: (value: T) => void,
+    reportStatus = true,
   ) {
     if (disposed) throw new Error("Controller has been disposed.");
     const request = new AbortController();
     pending.add(request);
-    status = snapshot ? "refreshing" : "loading";
-    error = "";
+    if (reportStatus) {
+      status = snapshot ? "refreshing" : "loading";
+      error = "";
+    }
     try {
       const result = await action(request.signal);
       if (!disposed && !request.signal.aborted) accept(result);
     } catch (cause) {
-      if (!disposed && !request.signal.aborted) {
+      if (reportStatus && !disposed && !request.signal.aborted) {
         error = cause instanceof Error ? cause.message : String(cause);
         status = "failed";
       }
@@ -321,7 +324,7 @@ export function createBeancountController(
     setConversion(value) {
       presentation.conversion.set(value);
     },
-    async saveFile(path, contents, expectedRevision) {
+    async saveFile(path, contents, expectedRevision, { reportStatus } = {}) {
       if (!snapshot) throw new Error("No project selected.");
       const project = snapshot.project.id;
       await operate(
@@ -336,6 +339,7 @@ export function createBeancountController(
         (next) => {
           if (snapshot?.project.id === project) apply(next);
         },
+        reportStatus,
       );
     },
     async refresh() {

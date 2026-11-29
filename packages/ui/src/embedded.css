@@ -1,0 +1,10 @@
+@import "./application.css";
+@import "tailwindcss/theme.css" theme(inline);
+@import "./utility-theme.css";
+@source "./";
+
+@layer utilities {
+  @scope (.beancount-application, .beancount-ledger-sidebar, [data-beancount-form-sheet], [data-beancount-portal]) {
+    @tailwind utilities source(none);
+  }
+}
