@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
-export const DEFAULT_ATTEMPTS = 9;
+export const DEFAULT_ATTEMPTS = 31;
 export const DEFAULT_DELAY_MS = 10_000;
 
 const packages = [
