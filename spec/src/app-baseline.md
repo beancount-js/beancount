@@ -30,7 +30,7 @@ therefore replace the temporary archive projection with registry semver without
 changing Studio's package boundaries. A governed minor Changeset covers the
 complete public closure when the configured trusted publishers need validation,
 so no package is left on an expiring unexercised OIDC connection. Hosted
-receipt verification gives npm registry propagation a bounded retry window
+receipt verification gives npm registry propagation a bounded five-minute retry window
 before it fails the release, and the hosted release pins an npm CLI version
 compatible with the repository's Changesets publisher.
 

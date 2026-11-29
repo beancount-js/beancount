@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { verifyPublishedPackage } from "./verify-published-packages.mjs";
+import {
+  DEFAULT_ATTEMPTS,
+  DEFAULT_DELAY_MS,
+  verifyPublishedPackage,
+} from "./verify-published-packages.mjs";
 
 const manifest = {
   name: "@beancount-js/parser",
@@ -13,6 +17,10 @@ const response = (status, body = {}) => ({
   async json() {
     return body;
   },
+});
+
+test("allows five minutes for npm registry propagation", () => {
+  assert.equal((DEFAULT_ATTEMPTS - 1) * DEFAULT_DELAY_MS, 300_000);
 });
 
 test("retries bounded registry propagation failures before accepting an integrity receipt", async () => {
