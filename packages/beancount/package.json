@@ -1,6 +1,6 @@
 {
   "name": "@beancount-js/beancount",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Beancount Core",
   "type": "module",
   "main": "dist/beancount.js",

@@ -1,6 +1,6 @@
 {
   "name": "@beancount-js/connector-monzo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Monzo Bank connector for Beancount JS Studio ingestion",
   "type": "module",
   "main": "dist/index.js",
