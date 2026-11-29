@@ -5,7 +5,7 @@
   "scripts": {
     "build": "turbo run build",
     "checks": "pnpm spec:check && pnpm checks:functional",
-    "checks:functional": "pnpm check:baseline && pnpm check:release-graph && turbo run checks --filter='!@beancount-js/ui' && pnpm checks:ui",
+    "checks:functional": "pnpm check:baseline && pnpm check:release-graph && pnpm test:release-verifier && turbo run checks --filter='!@beancount-js/ui' && pnpm checks:ui",
     "checks:ui": "pnpm --filter @beancount-js/ui checks",
     "dev": "pnpm storybook",
     "dev:app": "pnpm --filter @beancount-js/app dev",
@@ -21,6 +21,7 @@
     "test:storybook": "pnpm --filter @beancount-js/ui test:storybook",
     "check:baseline": "node scripts/check-app-baseline.mjs",
     "check:release-graph": "node scripts/check-release-graph.mjs",
+    "test:release-verifier": "node --test scripts/verify-published-packages.test.mjs",
     "spec:search": "spec-validator search",
     "spec:validate": "spec-validator validate",
     "spec:first": "spec-validator first",

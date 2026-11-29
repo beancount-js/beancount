@@ -29,7 +29,9 @@ repository provenance; application and CLI hosts remain private. Consumers may
 therefore replace the temporary archive projection with registry semver without
 changing Studio's package boundaries. A governed minor Changeset covers the
 complete public closure when the configured trusted publishers need validation,
-so no package is left on an expiring unexercised OIDC connection.
+so no package is left on an expiring unexercised OIDC connection. Hosted
+receipt verification gives npm registry propagation a bounded retry window
+before it fails the release.
 
 ## BC-ARCH-001 — Separate presentation, host, and domain ownership
 
