@@ -73,6 +73,6 @@ name, version, and integrity receipt before succeeding.
 ### Acceptance details
 
 - The release workflow opens a version pull request when changesets exist.
-- Publication runs only after successful default-branch CI and an explicit repository approval variable; registry receipt verification retries bounded propagation delays before failing the release.
+- Publication runs only after successful default-branch CI and an explicit repository approval variable; the npm CLI remains pinned to the Changesets-compatible release toolchain, and registry receipt verification retries bounded propagation delays before failing the release.
 - `@beancount-js/app` and `@beancount-js/cli` remain private hosts.
 - Initial package creation and trusted-publisher setup remain explicit, auditable maintainer operations; pending connections are exercised through a governed Changeset before their validation deadline, including a full-closure release when every public package requires validation.

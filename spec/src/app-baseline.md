@@ -31,7 +31,8 @@ changing Studio's package boundaries. A governed minor Changeset covers the
 complete public closure when the configured trusted publishers need validation,
 so no package is left on an expiring unexercised OIDC connection. Hosted
 receipt verification gives npm registry propagation a bounded retry window
-before it fails the release.
+before it fails the release, and the hosted release pins an npm CLI version
+compatible with the repository's Changesets publisher.
 
 ## BC-ARCH-001 — Separate presentation, host, and domain ownership
 
