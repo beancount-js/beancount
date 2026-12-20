@@ -68,7 +68,7 @@ action, or AI rule executor.
 
 ### Acceptance details
 
-- Package and catalog checks enforce the single supported UI and host path.
+- Package and catalog checks enforce the single supported UI and host path; `@beancount-js/ui` requires Zod 4.6.6 or later.
 - Persisted AI flags and provider-backed rules cannot activate behavior.
 - Verification evidence reflects the currently enforced delivery surface.
 - A future integration MUST use an explicit host-owned extension boundary.

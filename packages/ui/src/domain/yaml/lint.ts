@@ -3,7 +3,7 @@ import { linter as editorLinter, type Diagnostic } from "@codemirror/lint";
 import type { EditorView } from "@codemirror/view";
 import { LineCounter, parseDocument, stringify, isNode, Document } from "yaml";
 import { Text, type Line } from "@codemirror/state";
-import type { ZodAny, ZodTypeAny } from "zod";
+import type { ZodType } from "zod";
 
 export interface ValidatorInput<T> {
   errors: Array<Diagnostic>;
@@ -164,7 +164,7 @@ export function linter<T>(schema: object, validator?: DocumentValidator<T>) {
   });
 }
 
-export function zodLinter(schema: ZodTypeAny) {
+export function zodLinter(schema: ZodType) {
   return editorLinter((view: EditorView) => {
     const lineCounter = new LineCounter();
     const input = view.state.doc;
@@ -182,7 +182,7 @@ export function zodLinter(schema: ZodTypeAny) {
     } else {
       const state = schema.safeParse(doc.toJS());
       if (!state.success) {
-        state.error.errors.forEach((err) => {
+        state.error.issues.forEach((err) => {
           let path = err.path.map((it) => {
             return it.toString();
           });

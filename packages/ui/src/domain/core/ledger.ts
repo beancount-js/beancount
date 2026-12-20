@@ -110,7 +110,7 @@ export function parseFavaOptions(
         customOpts[it.values[0]!.toString()] = it;
       }
     });
-    fava.error.errors.forEach((err: any) => {
+    fava.error.issues.forEach((err: any) => {
       const key = err.path[0] ?? err.keys[0];
       const message = `${key}: ${err.message}`;
       errors.push(new LoadError(message, { entry: customOpts[key] }));
@@ -181,7 +181,7 @@ export function parseLedgerOptions(
         customOpts[it.values[0]!.toString()] = it;
       }
     });
-    ledger.error.errors.forEach((err: any) => {
+    ledger.error.issues.forEach((err: any) => {
       const key = err.path[0] ?? err.keys[0];
       const message = `${key}: ${err.message}`;
       errors.push(new LoadError(message, { entry: customOpts[key] }));
