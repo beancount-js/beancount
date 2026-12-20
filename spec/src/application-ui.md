@@ -83,3 +83,4 @@ recoverable error states without leaking state between projects.
 - Long-running requests can be cancelled or superseded safely.
 - Theme, modal, popover, and focus behavior remain isolated per active surface.
 - Automated browser checks qualify function and accessibility only.
+- Option and import schemas run on Zod 4 and report an invalid option directive against its entry.

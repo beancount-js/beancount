@@ -1,4 +1,4 @@
-import { z, ZodIssueCode } from "zod";
+import { z } from "zod";
 import { parseDocument } from "yaml";
 
 function getLang(fallback: string = "en") {
@@ -13,14 +13,14 @@ export const yamlProcessor = (value: any, ctx: z.RefinementCtx) => {
       const doc = parseDocument(value);
       doc.errors.forEach((err) => {
         ctx.addIssue({
-          code: ZodIssueCode.custom,
+          code: "custom",
           message: err.message,
         });
       });
       return doc.toJS();
     } catch (e) {
       ctx.addIssue({
-        code: ZodIssueCode.custom,
+        code: "custom",
         message: (e as Error).message,
       });
     }
@@ -34,7 +34,7 @@ const bool = z.preprocess((val, ctx) => {
     if (["1", "true"].includes(val.toLowerCase())) return true;
     if (["0", "false"].includes(val.toLowerCase())) return false;
     ctx.addIssue({
-      code: ZodIssueCode.custom,
+      code: "custom",
       message: `Invalid boolean value: ${val}`,
     });
     return;
@@ -43,7 +43,7 @@ const bool = z.preprocess((val, ctx) => {
     if (val === 0) return false;
     if (val === 1) return true;
     ctx.addIssue({
-      code: ZodIssueCode.custom,
+      code: "custom",
       message: `Invalid boolean value: ${val}`,
     });
     return;
@@ -54,7 +54,10 @@ const bool = z.preprocess((val, ctx) => {
 export const ledgerOptionsSchema = z.object({
   dashboard_collapsed: bool,
   incognito: bool,
-  plugins: z.preprocess(yamlProcessor, z.record(z.record(z.any()))),
+  plugins: z.preprocess(
+    yamlProcessor,
+    z.record(z.string(), z.record(z.string(), z.any())),
+  ),
 });
 
 export type LedgerOptions = z.infer<typeof ledgerOptionsSchema>;

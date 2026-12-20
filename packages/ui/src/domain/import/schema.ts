@@ -92,7 +92,7 @@ export function loadImporterConfig(contents: string): ImportConfig | null {
 }
 
 export const importRow = z.object({
-  data: z.record(z.any()),
+  data: z.record(z.string(), z.any()),
   account: z.string(),
   source: z.string().optional(),
 });
