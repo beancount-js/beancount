@@ -1,5 +1,13 @@
 # @beancount-js/ui
 
+## 0.2.1
+
+### Patch Changes
+
+- 63cb652: Move to Zod 4 (4.6.6 or later), which clears the high-severity advisory
+  GHSA-mrhx-c7xc-m3w5 for consumers. Invalid option directives are reported
+  against their entry again.
+
 ## 0.2.0
 
 ### Minor Changes
